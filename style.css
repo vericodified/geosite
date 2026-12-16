@@ -1,192 +1,71 @@
-body {
-     color: white;
-     background: DarkGreen url("backgr-img.jpg") fixed no-repeat;
-     background-size: cover;
-     text-align: center;
-     font-family: sofia, sans-serif;
-}
-
-.divmain {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 50px;
-    position: relative;
-    height: 0;
-}
-
-.img-anchor {
-    position: relative;
-    height: 0;
-}
-
-.imgpos1 {
-    position: relative;
-    top: -125px;
-    left: -400px;
-    opacity: 0.8;
-    transition: opacity 0.3s ease-in-out;
-}
-
-.imgpos1:hover {
-    opacity: 1;
-}
-
-#topten {
-    border: 3px solid rgba(151, 33, 33, 1);
-    position: relative;
-    margin-bottom: 20px;
-    padding-left: 50px;
-    padding-right: 50px;
-    padding-bottom: 10px;
-    padding-top: 10px;
-    color: hsla(28, 100%, 50%, 1);
-    background-color: black;
-    border-radius: 4px;
-    margin-top: 30px;
-    transition: background-color 0.2s ease-in-out;
-    text-decoration: none;
-}
-
-#topten:hover {
-    background-color: rgb(114, 114, 114);
-}
-
-.h1 {
-   font-size: 60px;
-   color: Yellow;
-   font-family: Sans-Serif; 
-   text-shadow: 2px 2px 10px #00ff00;
-   cursor: default;
-   display: inline-block;
-}
-
-h2 {
-    color: rgba(27, 255, 6, 0.12);
-    position: relative;
-    margin-bottom: 70px;
-    margin-top: -35px;
-    height: 0;
-    justify-content: center;
-    font-size: 20px;
-    cursor: default;
-    display: flex;
-    transition: color 0.3s ease-in-out;
-}
-
-h2:hover {
-    color: rgba(27, 255, 6, 0.5)
-}
-
-.p1 {
-    font-family: Sans-Serif;
-    color: rgb(255, 255, 255);
-    
-}
-
-.pre1 {
-      font-size:30px;
-      font-family: Sans-Serif; 
+[hidden] { display: none !important; }
+    body {
       color: white;
-}
-
-.p2 {
-     color: red;
-     font-family: Sans-Serif;
-}
-
-.a1:link, .a1:visited {
-    color: yellow;
-    border: 4px solid yellow;
-    text-decoration: none;
-    display: inline-block; 
-    padding: 10px;
-    border-radius: 15px;
-    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
-}
-
-.a1:hover {
-    color: green;
-    border: 4px solid green;
-    background-color: rgba(255, 255, 0, 0.87);
-}
-
-.a2:link, .a2:visited {
-    color: rgb(6, 143, 255);
-    border: 4px solid rgb(53, 122, 74);
-    background-color: rgb(0, 0, 0);
-    text-decoration: none;
-    display: inline-block; 
-    padding: 8px;
-    border-radius: 14px;
-    text-shadow: 2px 2px 6px rgba(157, 255, 0, 0.685);
-    box-shadow: 0px 2px 20px 1px green;
-    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-    margin-left: 3px;
-}
-
-.a2:hover {
-    color: rgb(53, 122, 74);
-    border: 4px solid rgb(37, 101, 153);
-    background-color: rgb(172, 172, 172);
-    display: inline-block; 
-    padding: 8px;
-    border-radius: 14px;
-    box-shadow: 2px 2px 20px 1px rgb(37, 101, 153);
-}
-
-#p {
-    font-size: 14px;
-    color: hsl(22, 100%, 40%)
-}
-
-
-.link-wrapper {
-    display: inline-block;
-    position: relative;
-    margin-top: 30px; /* Moves the whole group down from the top breaks */
-}
-
-/* 2. Update your button styles to sit on the top right corner */
-.button {
-    height: 10px;
-    width: 30px;
-    display: flex;
-    align-items: center;    
-    justify-content: center; 
-    padding: 10px 20px;  
-    background-color: rgb(112, 105, 92);
-    cursor: pointer;
-    border-radius: 10px;
-    transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
-    position: absolute;
-    right: -50px;       /* Aligns perfectly with the right edge of the PENUMBRAL box */
-    top: -35px;       /* Sits perfectly right above the top edge of the PENUMBRAL box */
-}
-
-.button::after {
-    content: "Hide";
-    font-family: cursive;
-}
-
-#dig:checked ~ #topten {
-    display: none;
-    height: 0;
-}
-
-#dig:checked ~ .button::after {
-    content: "Show";
-}
-
-#dig:checked ~ .button {
-    background-color: #4b4b4b;
-    transform: translateY(60px);
-    position: absolute;
-    right: -220px;
-    top: -20px
-}
-
-.button:hover {
-    transform: scale(1.1);
-}
-
+      background: DarkGreen url("backgr-img.jpg") fixed no-repeat center;
+      background-size: cover;
+      text-align: center;
+      font-family: Sofia, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .link-wrapper { display: inline-block; position: relative; margin-top: 30px; }
+    #topten {
+      display: inline-block;
+      border: 3px solid rgb(151, 33, 33);
+      padding: 10px 50px;
+      color: hsla(28, 100%, 50%, 1);
+      background-color: black;
+      border-radius: 4px;
+      transition: background-color .2s ease-in-out;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    #topten:hover { background-color: rgb(114, 114, 114); }
+    #announcementImage { max-height: 90px; max-width: 100%; margin: 0 auto 8px; object-fit: contain; }
+    .button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 70px;
+      min-height: 32px;
+      padding: 4px 12px;
+      background-color: rgb(112, 105, 92);
+      border-radius: 10px;
+      font-family: cursive;
+      cursor: pointer;
+      position: absolute;
+      right: -48px;
+      top: -35px;
+      transition: background-color .2s ease-in-out, transform .2s ease-in-out;
+    }
+    .button:hover { transform: scale(1.1); }
+    #dig:checked ~ #topten { display: none; }
+    #dig:checked ~ .button { background-color: #4b4b4b; }
+    .divmain { display: flex; justify-content: center; align-items: center; margin-top: 50px; position: relative; height: 0; }
+    .img-anchor { position: relative; height: 0; }
+    .imgpos1 { position: relative; top: -125px; left: -400px; opacity: .8; transition: opacity .3s ease-in-out; }
+    .imgpos1:hover { opacity: 1; }
+    h1.h1 { font-size: 60px; line-height: 1.15; color: yellow; font-family: sans-serif; text-shadow: 2px 2px 10px #00ff00; display: inline-block; margin: 30px 0 0; }
+    h2.old-subtitle { color: rgba(27,255,6,.12); font-size: 20px; margin: -35px 0 70px; position: relative; top: 48px; transition: color .3s ease-in-out; }
+    h2.old-subtitle:hover { color: rgba(27,255,6,.5); }
+    .p1 { color: white; font-family: sans-serif; margin: 16px auto; }
+    .p2 { color: red; font-family: sans-serif; margin: 16px auto; }
+    .a1:link, .a1:visited { color: yellow; border: 4px solid yellow; text-decoration: none; display: inline-block; padding: 10px; border-radius: 15px; transition: background-color .2s, color .2s, border-color .2s; }
+    .a1:hover { color: green; border-color: green; background-color: rgba(255,255,0,.87); }
+    .a2:link, .a2:visited { color: rgb(6,143,255); border: 4px solid rgb(53,122,74); background-color: black; text-decoration: none; display: inline-block; padding: 8px; border-radius: 14px; text-shadow: 2px 2px 6px rgba(157,255,0,.685); box-shadow: 0 2px 20px 1px green; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; margin-left: 3px; }
+    .a2:hover { color: rgb(53,122,74); border-color: rgb(37,101,153); background-color: rgb(172,172,172); box-shadow: 2px 2px 20px 1px rgb(37,101,153); }
+    #p { font-size: 14px; color: hsl(22,100%,40%); }
+    .admin-icon { color: rgb(37,101,153); border: 3px solid rgb(53,122,74); text-shadow: 0 0 5px rgb(0,255,0); transition: transform .2s, box-shadow .2s; }
+    .admin-icon:hover { transform: scale(1.08); box-shadow: 0 0 16px rgb(53,122,74); }
+    #adminDialog:not([hidden]) { display: flex; }
+    @media (max-width: 850px) {
+      .link-wrapper { margin: 54px 55px 0; }
+      .button { right: 0; top: -37px; }
+      #topten { padding: 10px 18px; max-width: calc(100vw - 36px); }
+      .divmain { margin-top: 35px; }
+      .img-anchor { height: auto; }
+      .imgpos1 { position: static; width: 150px; height: 150px; margin: 10px auto; }
+      h1.h1 { font-size: clamp(36px, 9vw, 60px); margin-top: 32px; }
+      h2.old-subtitle { margin-top: -15px; top: 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }

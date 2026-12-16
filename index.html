@@ -2,49 +2,339 @@
 <html lang="en-US">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="style.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Geosite!</title>
   <link href="https://fonts.googleapis.com/css2?family=Sofia&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    [hidden] { display: none !important; }
+    body {
+      color: white;
+      background: DarkGreen url("backgr-img.jpg") fixed no-repeat center;
+      background-size: cover;
+      text-align: center;
+      font-family: Sofia, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .link-wrapper { display: inline-block; position: relative; margin-top: 30px; }
+    #topten {
+      display: inline-block;
+      border: 3px solid rgb(151, 33, 33);
+      padding: 10px 50px;
+      color: hsla(28, 100%, 50%, 1);
+      background-color: black;
+      border-radius: 4px;
+      transition: background-color .2s ease-in-out;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    #topten:hover { background-color: rgb(114, 114, 114); }
+    #announcementImage { max-height: 90px; max-width: 100%; margin: 0 auto 8px; object-fit: contain; }
+    .button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 70px;
+      min-height: 32px;
+      padding: 4px 12px;
+      background-color: rgb(112, 105, 92);
+      border-radius: 10px;
+      font-family: cursive;
+      cursor: pointer;
+      position: absolute;
+      right: -48px;
+      top: -35px;
+      transition: background-color .2s ease-in-out, transform .2s ease-in-out;
+    }
+    .button:hover { transform: scale(1.1); }
+    #dig:checked ~ #topten { display: none; }
+    #dig:checked ~ .button { background-color: #4b4b4b; }
+    .divmain { display: flex; justify-content: center; align-items: center; margin-top: 50px; position: relative; height: 0; }
+    .img-anchor { position: relative; height: 0; }
+    .imgpos1 { position: relative; top: -125px; left: -400px; opacity: .8; transition: opacity .3s ease-in-out; }
+    .imgpos1:hover { opacity: 1; }
+    h1.h1 { font-size: 60px; line-height: 1.15; color: yellow; font-family: sans-serif; text-shadow: 2px 2px 10px #00ff00; display: inline-block; margin: 30px 0 0; }
+    h2.old-subtitle { color: rgba(27,255,6,.12); font-size: 20px; margin: -35px 0 70px; position: relative; top: 48px; transition: color .3s ease-in-out; }
+    h2.old-subtitle:hover { color: rgba(27,255,6,.5); }
+    .p1 { color: white; font-family: sans-serif; margin: 16px auto; }
+    .p2 { color: red; font-family: sans-serif; margin: 16px auto; }
+    .a1:link, .a1:visited { color: yellow; border: 4px solid yellow; text-decoration: none; display: inline-block; padding: 10px; border-radius: 15px; transition: background-color .2s, color .2s, border-color .2s; }
+    .a1:hover { color: green; border-color: green; background-color: rgba(255,255,0,.87); }
+    .a2:link, .a2:visited { color: rgb(6,143,255); border: 4px solid rgb(53,122,74); background-color: black; text-decoration: none; display: inline-block; padding: 8px; border-radius: 14px; text-shadow: 2px 2px 6px rgba(157,255,0,.685); box-shadow: 0 2px 20px 1px green; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; margin-left: 3px; }
+    .a2:hover { color: rgb(53,122,74); border-color: rgb(37,101,153); background-color: rgb(172,172,172); box-shadow: 2px 2px 20px 1px rgb(37,101,153); }
+    #p { font-size: 14px; color: hsl(22,100%,40%); }
+    .admin-icon { color: rgb(37,101,153); border: 3px solid rgb(53,122,74); text-shadow: 0 0 5px rgb(0,255,0); transition: transform .2s, box-shadow .2s; }
+    .admin-icon:hover { transform: scale(1.08); box-shadow: 0 0 16px rgb(53,122,74); }
+    #adminDialog:not([hidden]) { display: flex; }
+    @media (max-width: 850px) {
+      .link-wrapper { margin: 54px 55px 0; }
+      .button { right: 0; top: -37px; }
+      #topten { padding: 10px 18px; max-width: calc(100vw - 36px); }
+      .divmain { margin-top: 35px; }
+      .img-anchor { height: auto; }
+      .imgpos1 { position: static; width: 150px; height: 150px; margin: 10px auto; }
+      h1.h1 { font-size: clamp(36px, 9vw, 60px); margin-top: 32px; }
+      h2.old-subtitle { margin-top: -15px; top: 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
 </head>
-
 <body>
+  <br><br>
 
-<br>
-<br>
+  <div class="link-wrapper" id="announcementWrapper">
+    <input type="checkbox" id="dig" class="sr-only" aria-label="Hide announcement">
+    <label for="dig" class="button" id="hideLabel">Hide</label>
+    <a id="topten" href="demonlist.html#six">
+      <img id="announcementImage" alt="Announcement image" hidden>
+      <span id="announcementText">GREEN BULLET (NEW TOP SIX)</span>
+    </a>
+  </div>
 
-<div class="link-wrapper">
-  <input type="checkbox" id="dig" style="display: none;">
-  <label for="dig" class="button"></label>
-  <a id="topten" href="demonlist.html#six">GREEN BULLET (NEW TOP SIX)</a>
-</div>
+  <div class="divmain">
+    <a class="a2" href="levels.html" title="List of my progress on certain levels.">Level Progress</a>
+    <a class="a2" href="demonlist.html" title="Top 10 Hardest levels." style="color: red">DEMON LIST</a>
+  </div>
 
-<div class="divmain">   
-<a class="a2" href="levels.html" title="List of my progress on certain levels.">Level Progress</a>
-<a class="a2" href="demonlist.html" title="Top 10 Hardest levels." style="color: red" >DEMON LIST</a>
+  <br><br>
+  <h1 class="h1">Geometry Dash</h1>
+  <h2 class="old-subtitle">made by Robtop Games.</h2>
 
-</div>
+  <div class="img-anchor">
+    <img class="imgpos1" src="download.jpg" alt="Geometry Dash Icon" height="200" width="200" title="Geometry Dash Icon">
+  </div>
 
-<br>
-<br>
+  <p class="p1"><em>A very fun platformer and rhythm game!</em></p>
+  <p class="p2"><b><i>The following link will take you to another website. Continue?</i></b></p>
+  <a class="a1" href="https://store.steampowered.com/app/322170/Geometry_Dash/" target="_blank" rel="noopener noreferrer"><b><i>Buy Geometry Dash From Steam</i></b></a>
+  <p><abbr title="Geometry Dash">GD</abbr> is really cheap pls buy it....</p>
 
-<h1 class="h1">Geometry Dash</h1> 
-<h2>made by Robtop Games.</h2>
+  <br><br>
+  <p id="p">Had to delete some unnecessary stuff.</p>
 
-<div class="img-anchor">
-<img class="imgpos1" src="download.jpg" alt="Geometry Dash Icon" height="200" width="200" title="Geometry Dash Icon">
-</div>
+  <!-- Same password-only Supabase admin login as the demon list. -->
+  <button id="adminUnlock" type="button" aria-label="Admin login" title="Admin login" class="admin-icon fixed bottom-4 right-4 z-40 flex size-11 items-center justify-center rounded-xl bg-black/85">
+    <span class="material-icons text-[25px]" id="lockIcon" aria-hidden="true">lock</span>
+  </button>
 
-<p class="p1"><em>A very fun platformer and rhythm game!</em></p>
-<p class="p2"><b><i>The following link will take you to another website. Continue?</i></b></p>
-<a class="a1" href='https://store.steampowered.com/app/322170/Geometry_Dash/' target="_blank"><b><i>Buy Geometry Dash From Steam</i></b>
-</a>
-<p><abbr title="Geometry Dash">GD</abbr> is really cheap pls buy it....</p>
+  <div id="adminDialog" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle" class="fixed inset-0 z-50 items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
+    <div class="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-green-700 bg-[#15151c] p-5 text-left font-sans text-white shadow-2xl sm:p-7">
+      <button id="closeAdmin" type="button" aria-label="Close admin" class="absolute top-3 right-4 text-3xl leading-none text-slate-400 hover:text-white">&times;</button>
+      <h2 id="adminTitle" class="mb-1 text-2xl font-bold text-green-400">Admin Login</h2>
+      <p id="adminHint" class="mb-5 text-sm text-slate-400">Enter the same admin password you use for the demon list.</p>
+      <p id="adminMessage" hidden role="status" aria-live="polite" class="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"></p>
 
-<br>
-<br>
+      <form id="loginForm" class="space-y-4">
+        <input id="loginEmail" type="text" name="username" autocomplete="username" hidden>
+        <div>
+          <label for="loginPassword" class="mb-1 block text-sm text-green-200">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
+        </div>
+        <button id="loginSubmit" type="submit" class="w-full rounded-lg bg-green-700 px-4 py-2.5 font-bold text-white hover:bg-green-600 disabled:opacity-50">Log In</button>
+      </form>
 
-<p id="p">Had to delete some unnecessary stuff.</p>
+      <form id="announcementForm" hidden class="space-y-4">
+        <div>
+          <label for="editText" class="mb-1 block text-sm text-green-200">Announcement text</label>
+          <input id="editText" maxlength="120" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
+        </div>
+        <div>
+          <label for="editLink" class="mb-1 block text-sm text-green-200">Link when clicked</label>
+          <input id="editLink" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
+          <p class="mt-1 text-xs text-slate-400">For example: demonlist.html#one or a full https:// link.</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div><label for="editHide" class="mb-1 block text-sm text-green-200">Hide button text</label><input id="editHide" maxlength="24" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500"></div>
+          <div><label for="editShow" class="mb-1 block text-sm text-green-200">Show button text</label><input id="editShow" maxlength="24" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500"></div>
+        </div>
+        <div>
+          <label for="editImage" class="mb-1 block text-sm text-green-200">Optional announcement picture</label>
+          <input id="editImage" type="text" placeholder="Image URL, or leave blank" class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
+          <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="mt-2 block w-full text-xs text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-green-700 file:px-3 file:py-2 file:text-white">
+          <p class="mt-1 text-xs text-slate-400">Upload uses the demon-images bucket from your demon list. You can also paste an image URL.</p>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-green-200"><input id="editVisible" type="checkbox" class="accent-green-600"> Show the announcement to everyone</label>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="saveButton" type="submit" class="rounded-lg bg-green-700 px-5 py-2.5 font-bold hover:bg-green-600 disabled:opacity-50">Save changes</button>
+          <button id="logoutButton" type="button" class="rounded-lg border border-slate-600 px-4 py-2.5 hover:bg-slate-800">Log Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+  <script>
+    const CONFIG = {
+      url: 'https://dchewwmrcuzhegtxcypx.supabase.co',
+      key: 'sb_publishable_DzGPDp7VhEw5z84vbySCsw_-dTODrMf',
+      adminEmail: 'admin@gmail.com',
+      bucket: 'demon-images'
+    };
+    const sb = window.supabase ? window.supabase.createClient(CONFIG.url, CONFIG.key) : null;
+    const $ = id => document.getElementById(id);
+    const KEYS = {
+      text: 'home_announcement_text', link: 'home_announcement_link',
+      hide: 'home_announcement_hide', show: 'home_announcement_show',
+      image: 'home_announcement_image', visible: 'home_announcement_visible'
+    };
+    const settings = {
+      text: 'GREEN BULLET (NEW TOP SIX)', link: 'demonlist.html#six',
+      hide: 'Hide', show: 'Show', image: '', visible: true
+    };
+    let user = null;
+    let databaseReady = false;
+
+    function validUrl(raw) {
+      const value = String(raw || '').trim();
+      if (/^https?:\/\//i.test(value)) return value;
+      if (/^(?!\/|\.\.)[a-zA-Z0-9_./#?=&%-]+$/.test(value) && !value.includes('..')) return value;
+      return '';
+    }
+    function message(text) {
+      $('adminMessage').textContent = text;
+      $('adminMessage').hidden = !text;
+    }
+    function renderAnnouncement() {
+      $('announcementText').textContent = settings.text;
+      $('topten').href = validUrl(settings.link) || 'demonlist.html#six';
+      $('announcementWrapper').hidden = !settings.visible;
+      $('hideLabel').textContent = $('dig').checked ? settings.show : settings.hide;
+      const image = validUrl(settings.image);
+      $('announcementImage').hidden = !image;
+      if (image) $('announcementImage').src = image;
+      else $('announcementImage').removeAttribute('src');
+    }
+    async function loadSettings() {
+      if (!sb) return;
+      const { data, error } = await sb.from('site_settings').select('key,value').in('key', Object.values(KEYS));
+      if (error) {
+        databaseReady = false;
+        if (user) message('Settings could not load: ' + error.message + '. Make sure the Geosite site_settings table and policies exist.');
+        return;
+      }
+      databaseReady = true;
+      for (const row of data || []) {
+        const field = Object.keys(KEYS).find(name => KEYS[name] === row.key);
+        if (!field) continue;
+        settings[field] = field === 'visible' ? row.value !== 'false' : row.value;
+      }
+      renderAnnouncement();
+    }
+    function fillForm() {
+      $('editText').value = settings.text;
+      $('editLink').value = settings.link;
+      $('editHide').value = settings.hide;
+      $('editShow').value = settings.show;
+      $('editImage').value = settings.image;
+      $('editVisible').checked = settings.visible;
+      $('imageFile').value = '';
+    }
+    function showAdmin() {
+      const admin = !!user && user.email?.toLowerCase() === CONFIG.adminEmail.toLowerCase();
+      $('lockIcon').textContent = admin ? 'lock_open' : 'lock';
+      $('loginForm').hidden = admin;
+      $('announcementForm').hidden = !admin;
+      $('adminTitle').textContent = admin ? 'Edit announcement' : 'Admin Login';
+      $('adminHint').textContent = admin ? 'Changes are saved for everyone. Hide/Show remains a visitor control.' : 'Enter the same admin password you use for the demon list.';
+      if (admin) fillForm();
+    }
+    function openAdmin() {
+      message('');
+      showAdmin();
+      $('adminDialog').hidden = false;
+      if (!user) $('loginPassword').focus();
+    }
+    $('adminUnlock').addEventListener('click', openAdmin);
+    $('closeAdmin').addEventListener('click', () => { $('adminDialog').hidden = true; });
+    $('adminDialog').addEventListener('click', e => { if (e.target === $('adminDialog')) $('adminDialog').hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('adminDialog').hidden = true; });
+    $('dig').addEventListener('change', renderAnnouncement);
+
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!sb) { message('Supabase could not load. Check your connection.'); return; }
+      $('loginSubmit').disabled = true;
+      message('');
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: CONFIG.adminEmail, password: $('loginPassword').value
+      });
+      $('loginSubmit').disabled = false;
+      $('loginPassword').value = '';
+      if (error) { message(error.message); return; }
+      user = data.user;
+      if (user.email?.toLowerCase() !== CONFIG.adminEmail.toLowerCase()) {
+        await sb.auth.signOut();
+        user = null;
+        message('This account is not the Geosite admin.');
+        return;
+      }
+      showAdmin();
+      if (!databaseReady) message('Logged in, but settings could not load. Check that site_settings exists and allows public reads.');
+    });
+
+    $('announcementForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!sb || !user || user.email?.toLowerCase() !== CONFIG.adminEmail.toLowerCase()) return;
+      if (!databaseReady) { message('Cannot save: site_settings is not available in this project.'); return; }
+      const next = {
+        text: $('editText').value.trim(), link: $('editLink').value.trim(),
+        hide: $('editHide').value.trim(), show: $('editShow').value.trim(),
+        image: $('editImage').value.trim(), visible: $('editVisible').checked
+      };
+      if (!next.text || !next.hide || !next.show || !validUrl(next.link) || (next.image && !validUrl(next.image))) {
+        message('Enter text and a valid link. Picture must be an http(s) URL or a local filename.');
+        return;
+      }
+      $('saveButton').disabled = true;
+      message('');
+      try {
+        const file = $('imageFile').files[0];
+        if (file) {
+          if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+            throw new Error('Choose a PNG, JPEG, WebP or GIF under 5 MB.');
+          }
+          const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[file.type];
+          const path = 'home-announcements/' + crypto.randomUUID() + '.' + ext;
+          const { error: uploadError } = await sb.storage.from(CONFIG.bucket).upload(path, file, { contentType: file.type });
+          if (uploadError) throw uploadError;
+          next.image = sb.storage.from(CONFIG.bucket).getPublicUrl(path).data.publicUrl;
+        }
+        const rows = Object.entries(KEYS).map(([name, key]) => ({ key, value: String(next[name]) }));
+        const { error } = await sb.from('site_settings').upsert(rows, { onConflict: 'key' });
+        if (error) throw error;
+        Object.assign(settings, next);
+        renderAnnouncement();
+        fillForm();
+        message('Saved. Everyone will see this on refresh.');
+      } catch (error) {
+        message('Save failed: ' + (error.message || error));
+      } finally {
+        $('saveButton').disabled = false;
+      }
+    });
+    $('logoutButton').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      user = null;
+      $('adminDialog').hidden = true;
+      showAdmin();
+    });
+
+    async function init() {
+      renderAnnouncement();
+      if (!sb) return;
+      const { data } = await sb.auth.getSession();
+      user = data.session?.user || null;
+      showAdmin();
+      sb.auth.onAuthStateChange((_event, session) => {
+        user = session?.user || null;
+        showAdmin();
+      });
+      await loadSettings();
+      setInterval(() => { if (!document.hidden) loadSettings(); }, 45000);
+    }
+    init();
+  </script>
 </body>
 </html>

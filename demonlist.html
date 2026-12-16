@@ -12,20 +12,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="png" href="DLicon.png">
     <title>Geometry Dash Demon List | Top 10</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 </head>
 <body>
-<p class="mobile-warning-overlay">THIS PAGE IS NOT MOBILE SUPPORTED,<br><br> Mobile Update soon!
-</p>
-
 <header>
-  <h1>Top 10 Hardest Geometry Dash Extreme Demons</h1>
-  <p>Browse the current top 10 hardest Geometry Dash Extreme Demons,
+  <h1 id="siteTitle">Top 10 Hardest Geometry Dash Extreme Demons</h1>
+  <p id="siteSubtitle">Browse the current top 10 hardest Geometry Dash Extreme Demons,
         including creators and gameplay videos.</p>
 </header>
 
 <main>
     <table>
-
     <thead>
         <tr>
             <th>Level Ranking</th>
@@ -33,110 +31,918 @@
             <th>Creator</th>
         </tr>
     </thead>
-
-    <tbody>
-
-        <tr>
-            <td>#1</td>
-            <td id="one">
-                <a id="one" href="https://www.youtube.com/watch?v=3CoEaH1CM7o" target="_blank" rel="noopener noreferrer">
-                    <div class="word-container">
-                        <span id="ss">S</span>
-                        <span id="so">O</span>
-                        <span id="sc">C</span>
-                        <span id="si">i</span>
-                        <span id="se">E</span>
-                        <span id="st">T</span>
-                        <span id="sy">Y</span>
-                    </div>
-                </a>
-            </td>
-            <td>By Neomarbilan</td>
-        </tr>
-
-        <tr>
-            <td>#2</td>
-            <td id="two">
-                <a id="two" href="https://www.youtube.com/watch?v=CELNmHwln_c" target="_blank" rel="noopener noreferrer">Thinking Space II</a>
-            </td>
-            <td>By CairoX</td>
-        </tr>
-
-        <tr>
-            <td>#3</td>
-            <td id="three">
-                <a id="three" href="https://www.youtube.com/watch?v=x4Io4zkWVRw" target="_blank" rel="noopener noreferrer">Flamewall</a>
-            </td>
-            <td>By Narwall</td>
-        </tr>
-
-        <tr>
-            <td>#4</td>
-            <td id="four">
-                <a id="four" href="https://www.youtube.com/watch?v=4lfkzz1VCbA" target="_blank" rel="noopener noreferrer">Amethyst</a>
-            </td>
-            <td>By iMist</td>
-        </tr>
-
-        <tr>
-            <td>#5</td>
-            <td id="five">
-                <a id="five" href="https://www.youtube.com/watch?v=9fsZ014qB3s" target="_blank" rel="noopener noreferrer">Tidal Wave</a>
-            </td>
-            <td>By OniLink</td>
-        </tr>
-
-        <tr>
-            <td>#6</td>
-            <td id="six">
-                <a id="six" href="https://www.youtube.com/watch?v=JG-qcvVkZFw" target="_blank" rel="noopener noreferrer">Green Bullet<div id="new" class="font-effect-fire">(NEW)</div></a>
-            </td>
-            <td>By cherryteam</td>
-        </tr>
-
-        <tr>
-            <td>#6</td>
-            <td id="seven">
-                <a id="seven" href="https://www.youtube.com/watch?v=QKcv8DkNPd0" target="_blank" rel="noopener noreferrer">
-                    <span id="o">O</span><span id="r">R</span><span id="b">B</span><span id="i">I</span><span id="t">T</span>
-                </a>
-            </td>
-            <td>By MindCap</td>
-        </tr>
-
-        <tr>
-            <td>#8</td>
-            <td id="eight">
-                <a id="eight" href="https://www.youtube.com/watch?v=EztneTPp5CU" target="_blank" rel="noopener noreferrer">Nullscapes</a>
-            </td>
-            <td>By Kiba</td>
-        </tr>
-
-        <tr>
-            <td>#9</td>
-            <td id="nine">
-                <a id="nine" href="https://www.youtube.com/watch?v=j5NC0u1Q91Q" target="_blank" rel="noopener noreferrer">Quanteuse Processing</a>
-            </td>
-            <td>By Ren241</td>
-        </tr>
-
-        <tr>
-            <td>#10</td>
-            <td id="ten">
-                <a id="ten" href="https://www.youtube.com/watch?v=20fYiqLAo_E" target="_blank" rel="noopener noreferrer">BOOBAWAMBA</a>
-            </td>
-            <td>By Akunakunn</td>
-        </tr>
-
-    </tbody>
-
-</table> <a class="home" href="index.html"><i style="font-size: 50px;" class="material-icons">home</i></a>
+    <tbody id="demonBody"></tbody>
+    </table>
+    <!-- Mobile-only layout: cards instead of the table -->
+    <section id="mobileList" class="mobile-list" aria-label="Top demon levels"></section>
+    <a class="home" href="index.html"><i style="font-size: 50px;" class="material-icons">home</i></a>
 </main>
 
 <br>
 <br>
 <br>
 <br>
+
+<!-- Admin login button (top-right, mirrors the home button) -->
+<button class="lock" id="lockBtn" title="Admin login"><i class="material-icons" id="lockIcon">lock</i></button>
+
+<!-- Admin bar -->
+<div id="adminBar">
+    <span class="who" id="whoAmI">Admin</span>
+    <button class="btn primary" id="addBtn">+ Add Demon</button>
+    <button class="btn" id="headerBtn">Edit Title</button>
+    <button class="btn" id="importBtn">Import Original 10</button>
+    <button class="btn" id="setupBtn2">Setup Guide</button>
+    <button class="btn danger" id="logoutBtn">Log Out</button>
+</div>
+
+<!-- Login modal -->
+<div class="modal" id="loginModal">
+    <div class="modal-box" style="max-width:420px">
+        <h2>Admin Login</h2>
+        <p class="sub">Enter the admin password to edit the demon list.</p>
+        <div class="err" id="loginErr"></div>
+        <form id="loginForm">
+            <!-- hidden username so password managers can save the login -->
+            <input type="text" id="loginEmail" name="username" autocomplete="username" hidden>
+            <div class="field">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" autocomplete="current-password" required>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn" data-close>Cancel</button>
+                <button type="submit" class="btn primary" id="loginSubmit">Log In</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Demon editor modal -->
+<div class="modal" id="editModal">
+    <div class="modal-box">
+        <h2 id="editTitle">Add Demon</h2>
+        <p class="sub">Changes go live for everyone once you save.</p>
+        <div class="err" id="editErr"></div>
+
+        <div class="preview-wrap">
+            <table><tbody id="previewBody"></tbody></table>
+        </div>
+
+        <form id="editForm">
+            <div class="row2">
+                <div class="field">
+                    <label for="fName">Level Name</label>
+                    <input type="text" id="fName" required maxlength="80">
+                </div>
+                <div class="field">
+                    <label for="fCreator">Creator</label>
+                    <input type="text" id="fCreator" maxlength="80" placeholder="e.g. Neomarbilan">
+                </div>
+            </div>
+
+            <div class="row2">
+                <div class="field">
+                    <label for="fPos">Ranking (#)</label>
+                    <input type="number" id="fPos" min="1">
+                </div>
+                <div class="field">
+                    <label for="fBadge">Badge (optional)</label>
+                    <input type="text" id="fBadge" maxlength="20" placeholder="e.g. NEW">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="fVideo">YouTube / Video Link</label>
+                <input type="url" id="fVideo" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+
+            <div class="field">
+                <label>Background Picture</label>
+                <div class="upload-zone" id="uploadZone">
+                    <span id="uploadText">📁 Click or drag an image here to upload</span>
+                    <input type="file" id="fFile" accept="image/*" hidden>
+                </div>
+                <input type="text" id="fImage" placeholder="...or paste an image URL" style="margin-top:8px">
+            </div>
+
+            <div class="row2">
+                <div class="field">
+                    <label for="fDimTop">Darken top: <span id="dimTopVal">0.4</span></label>
+                    <input type="range" id="fDimTop" min="0" max="1" step="0.05" style="width:100%">
+                </div>
+                <div class="field">
+                    <label for="fDimBot">Darken bottom: <span id="dimBotVal">0.4</span></label>
+                    <input type="range" id="fDimBot" min="0" max="1" step="0.05" style="width:100%">
+                </div>
+            </div>
+
+            <details class="adv" open>
+                <summary>🎨 Text colors</summary>
+                <div class="row2">
+                    <div class="field">
+                        <label>Text color</label>
+                        <div class="color-combo"><input type="color" data-for="fTc"><input type="text" id="fTc"></div>
+                    </div>
+                    <div class="field">
+                        <label>Text shadow</label>
+                        <div class="color-combo"><input type="color" data-for="fTs"><input type="text" id="fTs"></div>
+                    </div>
+                    <div class="field">
+                        <label>Hover text color</label>
+                        <div class="color-combo"><input type="color" data-for="fHtc"><input type="text" id="fHtc"></div>
+                    </div>
+                    <div class="field">
+                        <label>Hover text shadow</label>
+                        <div class="color-combo"><input type="color" data-for="fHts"><input type="text" id="fHts"></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="fLetters">Per-letter colors (optional)</label>
+                    <input type="text" id="fLetters" placeholder="#D1C65D, #45D4CB, #CC5CCC ...">
+                    <div class="hint">Comma-separated colors, one per letter (like SOCiETY / ORBIT). Leave empty for one color.</div>
+                </div>
+            </details>
+
+            <div class="actions">
+                <button type="button" class="btn" data-close>Cancel</button>
+                <button type="submit" class="btn primary" id="saveBtn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Header text modal -->
+<div class="modal" id="headerModal">
+    <div class="modal-box" style="max-width:520px">
+        <h2>Edit Title</h2>
+        <p class="sub">Change the heading and description at the top of the page.</p>
+        <div class="err" id="headerErr"></div>
+        <form id="headerForm">
+            <div class="field">
+                <label for="hTitle">Title</label>
+                <input type="text" id="hTitle" maxlength="120">
+            </div>
+            <div class="field">
+                <label for="hSub">Description</label>
+                <textarea id="hSub" rows="3" maxlength="400"></textarea>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn" data-close>Cancel</button>
+                <button type="submit" class="btn primary" id="headerSave">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Setup guide modal -->
+<div class="modal" id="setupModal">
+    <div class="modal-box">
+        <h2>Supabase Setup</h2>
+        <p class="sub" id="setupStatus">Connect a free Supabase project so you can log in and edit the list.</p>
+        <ol class="steps">
+            <li>Go to <b>supabase.com</b> → sign up → <b>New project</b> (free plan).</li>
+            <li>Type your admin email below, then copy the SQL and paste it into <b>SQL Editor → New query → Run</b>.</li>
+            <li><b>Authentication → Users → Add user</b>: use the same email, set a password, and tick <b>Auto Confirm</b>.</li>
+            <li><b>Authentication → Sign In / Providers → Email</b>: turn <b>off</b> "Allow new users to sign up".</li>
+            <li><b>Project Settings → API Keys / Data API</b>: copy the <b>Project URL</b> and the <b>anon / publishable</b> key, then paste them into <code>CONFIG</code> at the top of the script in this file.</li>
+            <li>Upload this file to your repo as <code>demonlist.html</code>, open it, click 🔒, log in, then click <b>Import Original 10</b>.</li>
+        </ol>
+        <div class="field">
+            <label for="setupEmail">Your admin email</label>
+            <input type="email" id="setupEmail" placeholder="you@example.com">
+        </div>
+        <pre class="sql" id="setupSql"></pre>
+        <div class="actions">
+            <button type="button" class="btn" data-close>Close</button>
+            <button type="button" class="btn primary" id="copySql">Copy SQL</button>
+        </div>
+    </div>
+</div>
+
+<!-- Permission fix modal -->
+<div class="modal" id="fixModal">
+    <div class="modal-box">
+        <h2>Fix Admin Permissions</h2>
+        <p class="sub">Supabase blocked the change because the database edit rule doesn't match your login email.</p>
+        <ol class="steps">
+            <li>Click <b>Copy Fix SQL</b> below. Your logged-in email (<b id="fixEmail"></b>) is already filled in.</li>
+            <li>In Supabase go to <b>SQL Editor → New query</b>, paste it, and click <b>Run</b>.</li>
+            <li>Come back here and try again. No need to log out.</li>
+        </ol>
+        <pre class="sql" id="fixSql"></pre>
+        <div class="actions">
+            <button type="button" class="btn" data-close>Close</button>
+            <button type="button" class="btn primary" id="copyFix">Copy Fix SQL</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG: paste your Supabase project values here (see Setup Guide)
+   The anon/publishable key is SAFE to be public. Row Level Security
+   in the database makes sure only your admin email can edit.
+   ===================================================================== */
+const CONFIG = {
+    SUPABASE_URL: 'https://dchewwmrcuzhegtxcypx.supabase.co',
+    SUPABASE_KEY: 'sb_publishable_DzGPDp7VhEw5z84vbySCsw_-dTODrMf',
+    BUCKET: 'demon-images',
+    // The email of the admin user you created in Supabase → Authentication → Users.
+    // Login only asks for the password; this email is filled in automatically.
+    ADMIN_EMAIL: 'admin@gmail.com'
+};
+
+/* Your original images on GitHub Pages */
+const A = 'https://vericodified.github.io/geosite/';
+
+/* Your original top 10, copied exactly from demonlist.html + demonlist.css */
+const DEFAULT_DEMONS = [
+    { id: 'd1', sort_order: 1, name: 'SOCiETY', creator: 'Neomarbilan', video_url: 'https://www.youtube.com/watch?v=3CoEaH1CM7o', image_url: A + 'society.jpg', dim_top: 0.5, dim_bottom: 0.5, text_color: '#ffffff', shadow_color: 'transparent', hover_text_color: 'rgb(255, 135, 155)', hover_shadow_color: 'transparent', letter_colors: '#ddbc68,#da6965,#B32E2D,#000000,#BA810F,#CA221F,#6e6e6e', badge: '' },
+    { id: 'd2', sort_order: 2, name: 'Thinking Space II', creator: 'CairoX', video_url: 'https://www.youtube.com/watch?v=CELNmHwln_c', image_url: A + 'ts2.jpg', dim_top: 0.5, dim_bottom: 0.5, text_color: '#ffffff', shadow_color: '#000000', hover_text_color: '#000000', hover_shadow_color: '#ffffff', letter_colors: '', badge: '' },
+    { id: 'd3', sort_order: 3, name: 'Flamewall', creator: 'Narwall', video_url: 'https://www.youtube.com/watch?v=x4Io4zkWVRw', image_url: A + 'flamewall.png', dim_top: 0.5, dim_bottom: 0.4, text_color: '#000000', shadow_color: '#D83829', hover_text_color: '#D83829', hover_shadow_color: '#000000', letter_colors: '', badge: '' },
+    { id: 'd4', sort_order: 4, name: 'Amethyst', creator: 'iMist', video_url: 'https://www.youtube.com/watch?v=4lfkzz1VCbA', image_url: A + 'amethyst.png', dim_top: 0.5, dim_bottom: 0.4, text_color: '#ffffff', shadow_color: '#310A85', hover_text_color: '#310A85', hover_shadow_color: '#ffffff', letter_colors: '', badge: '' },
+    { id: 'd5', sort_order: 5, name: 'Tidal Wave', creator: 'OniLink', video_url: 'https://www.youtube.com/watch?v=9fsZ014qB3s', image_url: A + 'tidalwave.png', dim_top: 0.1, dim_bottom: 0.4, text_color: '#ffffff', shadow_color: 'rgb(0, 183, 255)', hover_text_color: 'rgb(0, 183, 255)', hover_shadow_color: '#ffffff', letter_colors: '', badge: '' },
+    { id: 'd6', sort_order: 6, name: 'Green Bullet', creator: 'cherryteam', video_url: 'https://www.youtube.com/watch?v=JG-qcvVkZFw', image_url: A + 'GREENBULLET.jpg', dim_top: 0.4, dim_bottom: 0.4, text_color: '#62ff65', shadow_color: '#62ff65', hover_text_color: '#62ff65', hover_shadow_color: '#62ff65', letter_colors: '', badge: 'NEW' },
+    { id: 'd7', sort_order: 7, name: 'ORBIT', creator: 'MindCap', video_url: 'https://www.youtube.com/watch?v=QKcv8DkNPd0', image_url: A + 'orbit.png', dim_top: 0.4, dim_bottom: 0.4, text_color: '#88fff6', shadow_color: '#62ff65', hover_text_color: '', hover_shadow_color: '#88fff6', letter_colors: '#D1C65D,#45D4CB,#CC5CCC,#CE3B17,#5BCD56', badge: '' },
+    { id: 'd8', sort_order: 8, name: 'Nullscapes', creator: 'Kiba', video_url: 'https://www.youtube.com/watch?v=EztneTPp5CU', image_url: A + 'Nullscapes.png', dim_top: 0.1, dim_bottom: 0.4, text_color: '#000000', shadow_color: '#ffffff', hover_text_color: '#ffffff', hover_shadow_color: '#000000', letter_colors: '', badge: '' },
+    { id: 'd9', sort_order: 9, name: 'Quanteuse Processing', creator: 'Ren241', video_url: 'https://www.youtube.com/watch?v=j5NC0u1Q91Q', image_url: A + 'Quanteuse.png', dim_top: 0.4, dim_bottom: 0.4, text_color: '#ffffff', shadow_color: '#E5209E', hover_text_color: '#E5209E', hover_shadow_color: '#ffffff', letter_colors: '', badge: '' },
+    { id: 'd10', sort_order: 10, name: 'BOOBAWAMBA', creator: 'Akunakunn', video_url: 'https://www.youtube.com/watch?v=20fYiqLAo_E', image_url: A + 'boobawamba.png', dim_top: 0.4, dim_bottom: 0.4, text_color: 'green', shadow_color: '#000000', hover_text_color: '#000000', hover_shadow_color: 'green', letter_colors: '', badge: '' }
+];
+
+/* ---------------- State ---------------- */
+const configured = /^https:\/\//.test(CONFIG.SUPABASE_URL) && !CONFIG.SUPABASE_KEY.startsWith('PASTE');
+let sb = null;
+if (configured && window.supabase) {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+}
+let user = null;
+let demons = [];
+let dbOk = false;
+let editingId = null;
+let adminBarHidden = false;
+
+const $ = id => document.getElementById(id);
+const tbody = $('demonBody');
+
+/* ---------------- Helpers ---------------- */
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^[\w.\/-]+$/.test(u)) return u; // relative file like society.jpg
+    return '';
+}
+function safeColor(c) {
+    c = String(c || '').trim();
+    return /^[#a-zA-Z0-9(),.\s%-]{1,40}$/.test(c) ? c : '';
+}
+function num01(n, def) {
+    n = parseFloat(n);
+    return isNaN(n) ? def : Math.min(1, Math.max(0, n));
+}
+function isAdmin() { return !!(sb && user); }
+
+let toastTimer;
+function toast(msg, bad = false, ms = 3200) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('bad', bad);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function showErr(id, msg) {
+    const el = $(id);
+    el.textContent = msg || '';
+    el.classList.toggle('show', !!msg);
+}
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+/* ---------------- Rendering ---------------- */
+function letterColors(d) {
+    return String(d.letter_colors || '').split(',').map(safeColor).filter(Boolean);
+}
+
+function cellStyle(d) {
+    const parts = [];
+    const img = safeUrl(d.image_url);
+    if (img) parts.push(`--bg:url("${img.replace(/"/g, '%22')}")`);
+    parts.push(`--d1:rgba(0,0,0,${num01(d.dim_top, 0.4)})`);
+    parts.push(`--d2:rgba(0,0,0,${num01(d.dim_bottom, 0.4)})`);
+    [['--tc', d.text_color], ['--ts', d.shadow_color], ['--htc', d.hover_text_color], ['--hts', d.hover_shadow_color]]
+        .forEach(([k, v]) => { const c = safeColor(v); if (c) parts.push(`${k}:${c}`); });
+    return parts.join(';');
+}
+
+function nameHTML(d) {
+    const colors = letterColors(d);
+    let inner;
+    if (colors.length) {
+        let ci = 0;
+        inner = Array.from(String(d.name || '')).map(ch => {
+            if (ch === ' ') return ' ';
+            const c = colors[ci++ % colors.length];
+            return `<span class="ch" style="color:${esc(c)}">${esc(ch)}</span>`;
+        }).join('');
+    } else {
+        inner = esc(d.name);
+    }
+    if (d.badge) inner += `<div class="badge font-effect-fire">(${esc(d.badge)})</div>`;
+    const href = safeUrl(d.video_url);
+    return href
+        ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+        : `<a>${inner}</a>`;
+}
+
+function lvlCell(d) {
+    const hl = letterColors(d).length && safeColor(d.hover_text_color);
+    return `<td class="lvl${hl ? ' hl' : ''}" style="${esc(cellStyle(d))}">${nameHTML(d)}</td>`;
+}
+
+/* Level name for the mobile cards: same per-letter colors as the table,
+   without the link/badge wrapper (the card builds those itself). */
+function mobileName(d) {
+    const colors = letterColors(d);
+    if (!colors.length) return esc(d.name);
+    let ci = 0;
+    return Array.from(String(d.name || '')).map(ch => {
+        if (ch === ' ') return ' ';
+        const c = colors[ci++ % colors.length];
+        return `<span class="ch" style="color:${esc(c)}">${esc(ch)}</span>`;
+    }).join('');
+}
+
+/* Mobile-only layout. Same data, same colors/pictures as the table —
+   totally different structure: one card per level. */
+function renderMobile() {
+    const box = $('mobileList');
+    if (!box) return;
+    if (!demons.length) {
+        box.innerHTML = `<div class="m-empty">${isAdmin() ? 'No demons yet. Use the admin bar at the bottom of the screen to add one.' : 'No demons yet.'}</div>`;
+        return;
+    }
+    const admin = isAdmin() && dbOk;
+    box.innerHTML = demons.map((d, i) => {
+        const href = safeUrl(d.video_url);
+        const info = `<span class="m-rank">#${i + 1}</span>`
+            + `<span class="m-info"><span class="m-name">${mobileName(d)}</span>`
+            + `${d.creator ? `<span class="m-creator">By ${esc(d.creator)}</span>` : ''}</span>`;
+        const body = href
+            ? `<a class="m-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${info}</a>`
+            : `<div class="m-link">${info}</div>`;
+        return `<article class="m-card" style="${esc(cellStyle(d))}">
+            ${d.badge ? `<span class="m-badge font-effect-fire">(${esc(d.badge)})</span>` : ''}
+            ${body}
+            ${admin ? `<div class="admin-ctrls m-admin">
+                <button data-act="up" data-i="${i}" aria-label="Move ${esc(d.name)} up">▲ Up</button>
+                <button data-act="down" data-i="${i}" aria-label="Move ${esc(d.name)} down">▼ Down</button>
+                <button data-act="edit" data-i="${i}" aria-label="Edit ${esc(d.name)}">✎ Edit</button>
+                <button data-act="del" data-i="${i}" class="del" aria-label="Delete ${esc(d.name)}">🗑 Delete</button>
+            </div>` : ''}
+        </article>`;
+    }).join('');
+}
+
+function render() {
+    renderMobile();
+    if (!demons.length) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="3">${isAdmin() ? 'No demons yet. Click "+ Add Demon" or "Import Original 10".' : 'No demons yet.'}</td></tr>`;
+        return;
+    }
+    const admin = isAdmin() && dbOk;
+    tbody.innerHTML = demons.map((d, i) => `
+        <tr>
+            <td class="rank-cell">#${i + 1}${admin ? `
+                <div class="admin-ctrls">
+                    <button data-act="up" data-i="${i}" title="Move up">▲</button>
+                    <button data-act="down" data-i="${i}" title="Move down">▼</button>
+                    <button data-act="edit" data-i="${i}" title="Edit">✎</button>
+                    <button data-act="del" data-i="${i}" class="del" title="Delete">🗑</button>
+                </div>` : ''}</td>
+            ${lvlCell(d)}
+            <td class="creator-cell">${d.creator ? 'By ' + esc(d.creator) : ''}</td>
+        </tr>`).join('');
+}
+
+/* ---------------- Data ---------------- */
+async function loadDemons() {
+    if (!sb) {
+        demons = DEFAULT_DEMONS.map(d => ({ ...d }));
+        dbOk = false;
+        render();
+        return;
+    }
+    const { data, error } = await sb.from('demons').select('*').order('sort_order', { ascending: true });
+    if (error) {
+        console.error(error);
+        demons = DEFAULT_DEMONS.map(d => ({ ...d }));
+        dbOk = false;
+        const missing = error.code === 'PGRST205' || error.code === '42P01' || /could not find the table|does not exist/i.test(error.message || '');
+        toast(missing
+            ? '⚠️ Database tables not found. Run the setup SQL in Supabase (click 🔒 → Setup Guide). Showing the original list for now.'
+            : '⚠️ Supabase error: ' + (error.message || error.code) + '. Showing the original list for now.', true, 8000);
+    } else {
+        demons = data;
+        dbOk = true;
+    }
+    render();
+}
+
+async function loadSettings() {
+    if (!sb) return;
+    const { data, error } = await sb.from('site_settings').select('*');
+    if (error || !data) return;
+    data.forEach(r => {
+        if (r.key === 'title' && r.value) $('siteTitle').textContent = r.value;
+        if (r.key === 'subtitle' && r.value) $('siteSubtitle').textContent = r.value;
+    });
+}
+
+async function persistOrder(list) {
+    const jobs = [];
+    list.forEach((d, i) => {
+        if (d.sort_order !== i + 1) jobs.push(sb.from('demons').update({ sort_order: i + 1 }).eq('id', d.id));
+    });
+    const results = await Promise.all(jobs);
+    const bad = results.find(r => r.error);
+    if (bad) throw bad.error;
+}
+
+/* ---------------- Admin UI ---------------- */
+function updateAdminUI() {
+    const admin = isAdmin();
+    $('adminBar').classList.toggle('show', admin && !adminBarHidden);
+    $('lockIcon').textContent = admin ? 'lock_open' : 'lock';
+    $('lockBtn').title = admin ? 'Show/hide admin bar' : 'Admin login';
+    $('whoAmI').textContent = admin ? (user.email || 'Admin') : '';
+    render();
+}
+
+function lockClick() {
+    if (!configured) {
+        $('setupStatus').textContent = 'Supabase isn\'t connected yet. Follow these steps once (about 5 minutes).';
+        openModal('setupModal');
+        return;
+    }
+    if (!sb) { toast('Supabase library failed to load. Check your internet connection.', true); return; }
+    if (!user && !dbOk) {
+        $('setupStatus').textContent = '⚠️ Supabase is connected, but the database tables are missing. Do step 2 (run the SQL), then reload.';
+        openModal('setupModal');
+        return;
+    }
+    if (user) {
+        adminBarHidden = !adminBarHidden;
+        updateAdminUI();
+        return;
+    }
+    showErr('loginErr', '');
+    openModal('loginModal');
+    $('loginEmail').value = CONFIG.ADMIN_EMAIL || '';
+    setTimeout(() => $('loginPass').focus(), 50);
+}
+
+/* ---------------- Editor ---------------- */
+const colorFields = ['fTc', 'fTs', 'fHtc', 'fHts'];
+
+function toHex(c) {
+    c = String(c || '').trim();
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+    if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + c.slice(1).split('').map(x => x + x).join('');
+    const m = c.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
+    if (m) return '#' + [m[1], m[2], m[3]].map(v => (+v).toString(16).padStart(2, '0')).join('');
+    const named = { white: '#ffffff', black: '#000000', green: '#008000', red: '#ff0000', blue: '#0000ff' };
+    return named[c.toLowerCase()] || '#000000';
+}
+
+function syncPickers() {
+    document.querySelectorAll('.color-combo input[type=color]').forEach(p => {
+        p.value = toHex($(p.dataset.for).value);
+    });
+}
+
+function readForm() {
+    return {
+        name: $('fName').value.trim(),
+        creator: $('fCreator').value.trim(),
+        video_url: $('fVideo').value.trim(),
+        image_url: $('fImage').value.trim(),
+        dim_top: num01($('fDimTop').value, 0.4),
+        dim_bottom: num01($('fDimBot').value, 0.4),
+        text_color: $('fTc').value.trim(),
+        shadow_color: $('fTs').value.trim(),
+        hover_text_color: $('fHtc').value.trim(),
+        hover_shadow_color: $('fHts').value.trim(),
+        letter_colors: $('fLetters').value.trim(),
+        badge: $('fBadge').value.trim()
+    };
+}
+
+function updatePreview() {
+    const d = readForm();
+    if (!d.name) d.name = 'Level Name';
+    $('dimTopVal').textContent = d.dim_top;
+    $('dimBotVal').textContent = d.dim_bottom;
+    $('previewBody').innerHTML = `<tr>${lvlCell(d)}</tr>`;
+}
+
+function openEditor(d) {
+    editingId = d ? d.id : null;
+    $('editTitle').textContent = d ? 'Edit Demon' : 'Add Demon';
+    showErr('editErr', '');
+    const v = d || {
+        name: '', creator: '', video_url: '', image_url: '', dim_top: 0.4, dim_bottom: 0.4,
+        text_color: '#ffffff', shadow_color: '#000000', hover_text_color: '#000000', hover_shadow_color: '#ffffff',
+        letter_colors: '', badge: ''
+    };
+    $('fName').value = v.name || '';
+    $('fCreator').value = v.creator || '';
+    $('fVideo').value = v.video_url || '';
+    $('fImage').value = v.image_url || '';
+    $('fDimTop').value = v.dim_top ?? 0.4;
+    $('fDimBot').value = v.dim_bottom ?? 0.4;
+    $('fTc').value = v.text_color || '';
+    $('fTs').value = v.shadow_color || '';
+    $('fHtc').value = v.hover_text_color || '';
+    $('fHts').value = v.hover_shadow_color || '';
+    $('fLetters').value = v.letter_colors || '';
+    $('fBadge').value = v.badge || '';
+    $('fPos').value = d ? demons.findIndex(x => x.id === d.id) + 1 : demons.length + 1;
+    $('fPos').max = d ? demons.length : demons.length + 1;
+    $('uploadText').textContent = '📁 Click or drag an image here to upload';
+    syncPickers();
+    updatePreview();
+    openModal('editModal');
+}
+
+async function uploadImage(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showErr('editErr', 'That file isn\'t an image.'); return; }
+    if (file.size > 5 * 1024 * 1024) { showErr('editErr', 'Image is too big (max 5 MB).'); return; }
+    showErr('editErr', '');
+    $('uploadText').textContent = '⏳ Uploading ' + file.name + '...';
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await sb.storage.from(CONFIG.BUCKET).upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) {
+        $('uploadText').textContent = '📁 Click or drag an image here to upload';
+        if (isRls(error)) showFix();
+        else showErr('editErr', 'Upload failed: ' + error.message);
+        return;
+    }
+    const { data } = sb.storage.from(CONFIG.BUCKET).getPublicUrl(path);
+    $('fImage').value = data.publicUrl;
+    $('uploadText').textContent = '✅ Uploaded ' + file.name;
+    updatePreview();
+}
+
+async function saveDemon(e) {
+    e.preventDefault();
+    const payload = readForm();
+    if (!payload.name) { showErr('editErr', 'Level name is required.'); return; }
+    const btn = $('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    try {
+        let list, item;
+        if (editingId != null) {
+            const { error } = await sb.from('demons').update(payload).eq('id', editingId);
+            if (error) throw error;
+            const existing = demons.find(x => x.id === editingId);
+            item = { ...existing, ...payload };
+            list = demons.filter(x => x.id !== editingId);
+        } else {
+            const { data, error } = await sb.from('demons').insert({ ...payload, sort_order: 9999 }).select().single();
+            if (error) throw error;
+            item = data;
+            list = [...demons];
+        }
+        let pos = parseInt($('fPos').value, 10);
+        if (isNaN(pos)) pos = list.length + 1;
+        pos = Math.min(Math.max(pos, 1), list.length + 1);
+        list.splice(pos - 1, 0, item);
+        await persistOrder(list);
+        closeModal('editModal');
+        toast(editingId != null ? 'Demon updated ✅' : 'Demon added ✅');
+        await loadDemons();
+    } catch (err) {
+        console.error(err);
+        if (isRls(err)) showFix();
+        else showErr('editErr', 'Save failed: ' + (err.message || err));
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+    }
+}
+
+async function moveDemon(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= demons.length) return;
+    const list = [...demons];
+    [list[i], list[j]] = [list[j], list[i]];
+    try {
+        await persistOrder(list);
+        await loadDemons();
+    } catch (err) {
+        handleWriteError(err, 'Reorder');
+    }
+}
+
+async function deleteDemon(i) {
+    const d = demons[i];
+    if (!confirm(`Delete "${d.name}" from the list?`)) return;
+    const { error } = await sb.from('demons').delete().eq('id', d.id);
+    if (error) { handleWriteError(error, 'Delete'); return; }
+    try {
+        await persistOrder(demons.filter(x => x.id !== d.id));
+    } catch (err) { console.error(err); }
+    toast('Deleted 🗑');
+    await loadDemons();
+}
+
+async function importOriginals() {
+    if (!dbOk) { toast('Database not reachable. Did you run the setup SQL?', true); return; }
+    if (!confirm('Add your original 10 demons (SOCiETY → BOOBAWAMBA) to the database?')) return;
+    const start = demons.length;
+    const rows = DEFAULT_DEMONS.map(({ id, ...r }, i) => ({ ...r, sort_order: start + i + 1 }));
+    const { error } = await sb.from('demons').insert(rows);
+    if (error) { handleWriteError(error, 'Import'); return; }
+    toast('Original 10 imported ✅');
+    await loadDemons();
+}
+
+/* ---------------- Permission (RLS) fix ---------------- */
+function isRls(err) {
+    const m = (err && (err.message || String(err))) || '';
+    return /row-level security|violates row level|permission denied|42501|403|unauthorized/i.test(m) || err?.code === '42501';
+}
+
+function buildFixSql(email) {
+    const e = String(email || '').toLowerCase().replace(/'/g, "''");
+    return `-- Fix admin permissions for ${e}
+drop policy if exists "Admin can edit demons" on public.demons;
+drop policy if exists "Admin can edit settings" on public.site_settings;
+drop policy if exists "Admin can upload demon images" on storage.objects;
+drop policy if exists "Admin can delete demon images" on storage.objects;
+
+grant insert, update, delete on public.demons, public.site_settings to authenticated;
+
+create policy "Admin can edit demons" on public.demons
+  for all to authenticated
+  using (lower(auth.jwt() ->> 'email') = '${e}')
+  with check (lower(auth.jwt() ->> 'email') = '${e}');
+
+create policy "Admin can edit settings" on public.site_settings
+  for all to authenticated
+  using (lower(auth.jwt() ->> 'email') = '${e}')
+  with check (lower(auth.jwt() ->> 'email') = '${e}');
+
+create policy "Admin can upload demon images" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'demon-images' and lower(auth.jwt() ->> 'email') = '${e}');
+
+create policy "Admin can delete demon images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'demon-images' and lower(auth.jwt() ->> 'email') = '${e}');
+`;
+}
+
+function showFix() {
+    const email = user?.email || '';
+    $('fixEmail').textContent = email;
+    $('fixSql').textContent = buildFixSql(email);
+    document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    openModal('fixModal');
+}
+
+/* Returns true if it handled the error by showing the fix screen */
+function handleWriteError(err, label) {
+    console.error(err);
+    if (isRls(err)) { showFix(); return true; }
+    toast(label + ' failed: ' + (err?.message || err), true, 6000);
+    return false;
+}
+
+/* ---------------- Setup SQL ---------------- */
+function buildSql(email) {
+    const e = (email || 'YOUR_EMAIL@example.com').toLowerCase().replace(/'/g, "''");
+    return `-- Geosite Demon List: run once in Supabase SQL Editor
+
+-- 1. Tables
+create table if not exists public.demons (
+  id bigint generated always as identity primary key,
+  sort_order int not null default 0,
+  name text not null,
+  creator text default '',
+  video_url text default '',
+  image_url text default '',
+  dim_top numeric default 0.4,
+  dim_bottom numeric default 0.4,
+  text_color text default '#ffffff',
+  shadow_color text default '#000000',
+  hover_text_color text default '',
+  hover_shadow_color text default '',
+  letter_colors text default '',
+  badge text default '',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.site_settings (
+  key text primary key,
+  value text
+);
+
+grant select on public.demons, public.site_settings to anon, authenticated;
+grant insert, update, delete on public.demons, public.site_settings to authenticated;
+
+-- 2. Security: everyone can view, only YOU can edit
+alter table public.demons enable row level security;
+alter table public.site_settings enable row level security;
+
+create policy "Anyone can view demons" on public.demons
+  for select using (true);
+create policy "Admin can edit demons" on public.demons
+  for all to authenticated
+  using ((auth.jwt() ->> 'email') = '${e}')
+  with check ((auth.jwt() ->> 'email') = '${e}');
+
+create policy "Anyone can view settings" on public.site_settings
+  for select using (true);
+create policy "Admin can edit settings" on public.site_settings
+  for all to authenticated
+  using ((auth.jwt() ->> 'email') = '${e}')
+  with check ((auth.jwt() ->> 'email') = '${e}');
+
+-- 3. Image uploads
+insert into storage.buckets (id, name, public)
+values ('demon-images', 'demon-images', true)
+on conflict (id) do nothing;
+
+create policy "Anyone can view demon images" on storage.objects
+  for select using (bucket_id = 'demon-images');
+create policy "Admin can upload demon images" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'demon-images' and (auth.jwt() ->> 'email') = '${e}');
+create policy "Admin can delete demon images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'demon-images' and (auth.jwt() ->> 'email') = '${e}');
+`;
+}
+
+/* ---------------- Events ---------------- */
+$('lockBtn').addEventListener('click', lockClick);
+$('setupBtn2').addEventListener('click', () => {
+    $('setupStatus').textContent = 'Setup steps, for reference.';
+    openModal('setupModal');
+});
+$('setupEmail').addEventListener('input', e => { $('setupSql').textContent = buildSql(e.target.value.trim()); });
+$('copyFix').addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText($('fixSql').textContent);
+        toast('Fix SQL copied 📋 Paste it in Supabase → SQL Editor → Run');
+    } catch { toast('Copy failed. Select the text and copy it manually.', true); }
+});
+$('copySql').addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText($('setupSql').textContent);
+        toast('SQL copied 📋');
+    } catch { toast('Copy failed. Select the text and copy it manually.', true); }
+});
+
+document.querySelectorAll('[data-close]').forEach(b =>
+    b.addEventListener('click', () => b.closest('.modal').classList.remove('open')));
+document.querySelectorAll('.modal').forEach(m =>
+    m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('open'); }));
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+});
+
+$('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('loginSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+    showErr('loginErr', '');
+    const { data, error } = await sb.auth.signInWithPassword({
+        email: (CONFIG.ADMIN_EMAIL || '').trim(),
+        password: $('loginPass').value
+    });
+    btn.disabled = false;
+    btn.textContent = 'Log In';
+    if (error) {
+        showErr('loginErr', /invalid login credentials/i.test(error.message)
+            ? 'Wrong password.'
+            : error.message);
+        $('loginPass').select();
+        return;
+    }
+    user = data.user;
+    adminBarHidden = false;
+    $('loginPass').value = '';
+    closeModal('loginModal');
+    updateAdminUI();
+    toast('Logged in as ' + user.email + ' 🔓');
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    user = null;
+    updateAdminUI();
+    toast('Logged out 🔒');
+});
+
+$('addBtn').addEventListener('click', () => {
+    if (!dbOk) { toast('Database not reachable. Did you run the setup SQL?', true); return; }
+    openEditor(null);
+});
+$('importBtn').addEventListener('click', importOriginals);
+
+$('headerBtn').addEventListener('click', () => {
+    $('hTitle').value = $('siteTitle').textContent.trim();
+    $('hSub').value = $('siteSubtitle').textContent.replace(/\s+/g, ' ').trim();
+    showErr('headerErr', '');
+    openModal('headerModal');
+});
+$('headerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('hTitle').value.trim();
+    const subtitle = $('hSub').value.trim();
+    $('headerSave').disabled = true;
+    const { error } = await sb.from('site_settings').upsert([
+        { key: 'title', value: title },
+        { key: 'subtitle', value: subtitle }
+    ]);
+    $('headerSave').disabled = false;
+    if (error) {
+        if (isRls(error)) showFix();
+        else showErr('headerErr', 'Save failed: ' + error.message);
+        return;
+    }
+    if (title) $('siteTitle').textContent = title;
+    if (subtitle) $('siteSubtitle').textContent = subtitle;
+    closeModal('headerModal');
+    toast('Title updated ✅');
+});
+
+/* Admin buttons exist in both layouts (table = desktop, cards = mobile). */
+function handleListClick(e) {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const i = parseInt(b.dataset.i, 10);
+    const act = b.dataset.act;
+    if (act === 'up') moveDemon(i, -1);
+    else if (act === 'down') moveDemon(i, 1);
+    else if (act === 'edit') openEditor(demons[i]);
+    else if (act === 'del') deleteDemon(i);
+}
+tbody.addEventListener('click', handleListClick);
+$('mobileList').addEventListener('click', handleListClick);
+
+/* Editor live preview + color pickers */
+$('editForm').addEventListener('submit', saveDemon);
+$('editForm').addEventListener('input', e => {
+    if (e.target.type === 'color') $(e.target.dataset.for).value = e.target.value;
+    else if (colorFields.includes(e.target.id)) syncPickers();
+    updatePreview();
+});
+
+/* Upload zone */
+const zone = $('uploadZone');
+zone.addEventListener('click', () => $('fFile').click());
+$('fFile').addEventListener('change', e => { uploadImage(e.target.files[0]); e.target.value = ''; });
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    uploadImage(e.dataTransfer.files[0]);
+});
+
+/* ---------------- Init ---------------- */
+async function init() {
+    $('setupSql').textContent = buildSql('');
+    if (configured && !sb) toast('Supabase library failed to load. Showing the original list.', true);
+
+    if (sb) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Loading demons...</td></tr>';
+        const { data } = await sb.auth.getSession();
+        user = data.session?.user || null;
+        sb.auth.onAuthStateChange((_event, session) => {
+            user = session?.user || null;
+            updateAdminUI();
+        });
+    }
+    updateAdminUI();
+    await Promise.all([loadDemons(), loadSettings()]);
+    if (location.hash === '#admin') lockClick();
+}
+init();
+</script>
 </body>
 </html>
 

@@ -1,367 +1,516 @@
-body {
-    color: white;
-    background-color: rgb(201, 105, 15); 
-    background-image: url("DemonlistBCKG.png");
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-    text-align: center;
-    font-family: Sofia, sans-serif;
-    cursor: default;
-}
-
-header h1 {
-    animation: rainbow 6s linear infinite;
-}
-
-@keyframes rainbow {
-    0% { color: #ff3c3c; }
-    20% { color: #ffb300; }
-    40% { color: #00ff88; }
-    60% { color: #00d9ff; }
-    80% { color: #8b5cf6; }
-    100% { color: #ff3c3c; }
-}
-
-/*home button*/
-
-.home {
-    color: rgb(37, 101, 153);
-    border: 4px solid rgb(53, 122, 74);
-    text-decoration: none;
-    display: inline-block; 
-    padding: 10px 15.5px 10px 15.5px;
-    border-radius: 14px;
-    text-shadow: 0px 0px 50px rgb(37, 101, 153);
-    transition: box-shadow 0.2s ease-in-out, color 0.2s ease-in-out;
-    position: fixed;
-    top: 0;
-    left: 0;
-}
-
-.home:hover {
-    box-shadow: -1px 1px 30px 1px;
-    color: rgb(53, 122, 74);
-}
-
-/* table configs */
-
-table, td {
-    border: 1px solid #ffffff65;
-    border-style: dashed;
-    border-collapse: collapse; 
-    padding: 90px;             
-    text-align: center;
-    margin: auto;
-    font-size: 30px;
-    position: relative;
-    transition: transform 0.2s ease-in-out, filter 0.4s ease-in-out;
-}
-
-th{
-    border: 1px solid #ffffff65;
-    border-style: dashed;
-    border-collapse: collapse; 
-    padding: 20px;             
-    text-align: center;
-    margin: auto;
-    font-size: 30px;
-    position: relative;
-}
-
-/* background images */
-
-/***Universal Scale***/
-
-td#one:hover, td#two:hover, td#three:hover, td#four:hover, td#five:hover, td#six:hover, td#seven:hover, td#eight:hover, td#nine:hover, td#ten:hover {
-    transform: scale(1.1);
-    z-index: 1;
-    filter: brightness(1.25);
-}
-
-/***Society***/
-
-td#one {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5)), url("society.jpg");
-    background-size: 100% 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-/***Think Space II***/
-
-td#two {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("ts2.jpg");
-    background-size: cover;
-    background-position: center;
-}
-
-/***Flamewall***/
-
-td#three {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.4)), url("flamewall.png");
-    background-size: cover;
-    background-position: center;
-}
-
-/***Amethyst***/
-
-td#four {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.4)), url("amethyst.png");
-    background-size: cover;
-    background-position: center;
-}
-
-/***Tidal Wave***/
-
-td#five {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)), url("tidalwave.png");
-    background-size: cover;
-    background-position: center;
-}
-
-
-/***GREENBULLET***/
-
-td#six {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("GREENBULLET.jpg");
-    background-size: cover;
-    background-position: center;
-}
-
-/***ORBIT***/
-
-td#seven {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("orbit.png");
-    background-size: cover;
-    background-position: center;
-}
-
-/***Nullscapes***/
-
-td#eight {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)), url("Nullscapes.png");
-    background-size: cover;
-    background-position: center;
-}
-
-/***Quanteuse Processing***/
-
-td#nine {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("Quanteuse.png");
-    background-size: cover;
-    background-position: center;
-}
-
-/***BOOBAWAMBA***/
-
-td#ten {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("boobawamba.png");
-    background-size: cover;
-    background-position: center;
-}
-
-
-
-
-/* text effects */
-
-/**universal transition and text deco**/
-
-a {
-    transition: color 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
-    text-decoration: none;
-}
-
-/***Society***/
-
-#new {
-    display: flex;
-    justify-content: right;
-    position: relative;
-    top: -40px;
-    right: 10px;
-    font-size: small;
-}
-
-.word-container {
-    display: flex;
-    gap: 0px;
-    justify-content: center;
-}
-
-span#ss {color: #ddbc68;}
-span#so {color: #da6965;}
-span#sc {color: #B32E2D;}
-span#si {color: #000000;}
-span#se {color: #BA810F;}
-span#st {color: #CA221F;}
-span#sy {color: #6e6e6e;}
-
-td#one:hover a#one span {
-    color: rgb(255, 135, 155);
-}
-
-/***Thinking space II***/
-
-a#two {
-    color: white;
-    text-shadow: 3px 3px 3px black;
-}
-
-td#two:hover a#two {
-    color: black;
-    text-shadow: 3px 3px 3px white;
-}
-
-/***Flamewall***/
-
-a#three {
-    color: rgb(0, 0, 0);
-    text-shadow: 3px 3px 3px #D83829;
-}
-
-td#three:hover a#three {
-    color: #D83829;
-    text-shadow: 3px 3px 3px black;
-}
-
-/***Amethyst***/
-
-a#four {
-    color: rgb(255, 255, 255);
-    text-shadow: 3px 3px 3px #310A85;
-}
-
-td#four:hover a#four {
-    color: #310A85;
-    text-shadow: 3px 3px 3px white;
-}
-
-/***Tidal Wave***/
-
-a#five {
-    color: rgb(255, 255, 255);
-    text-shadow: 3px 3px 3px rgb(0, 183, 255);
-}
-
-td#five:hover a#five {
-    color:rgb(0, 183, 255);
-    text-shadow: 3px 3px 3px rgb(255, 255, 255);
-}
-
-/***ORBIT***/
-
-a#six {
-    color: #62ff65; 
-    text-shadow: 3px 3px 3px #62ff65;
-}
-
-td#six:hover a#six {
-    color: #62ff65;
-    text-shadow: 3px 3px 3px #62ff65;
-}
-
-/***Nullscapes***/
-
-a#seven {
-    color: #88fff6; 
-    text-shadow: 3px 3px 3px #62ff65;
-}
-
-td#seven:hover a#seven {
-    color: #62ff65;
-    text-shadow: 3px 3px 3px #88fff6;
-}
-
-/***Quanteuse Processing***/
-
-a#eight {
-    color: black;
-    text-shadow: 3px 3px 3px white;
-}
-
-td#eight:hover a#eight {
-    color: white;
-    text-shadow: 3px 3px 3px  black;
-    
-}
-
-/***BOOBAWAMBA***/
-
-a#nine {
-    color: white;
-    text-shadow: 3px 3px 3px #E5209E;
-}
-
-td#nine:hover a#nine {
-    color: #E5209E;
-    text-shadow: 3px 3px 3px white;
-}
-
-/***Every End***/
-
-a#ten {
-    color: green;
-    text-shadow: 3px 3px 3px black;
-}
-
-td#ten:hover a#ten {
-    color: black;
-    text-shadow: 3px 3px 3px green;
-}
-
-/*reserved custom id for orbit*/
-
-span#o {color: #D1C65D;}
-span#r {color: #45D4CB}
-span#b {color: #CC5CCC;}
-span#i {color: #CE3B17;}
-span#t {color: #5BCD56;}
-
-.mobile-warning-overlay {
-            position: fixed;
-            top: -40px;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            overflow: none;
-            background-color: #121212;
-            color: #ffffff;           
-            
-            /* Center the text perfectly */
+ /* ================= ORIGINAL demonlist.css (kept) ================= */
+    body {
+        color: white;
+        background-color: rgb(201, 105, 15);
+        background-image: url("https://vericodified.github.io/geosite/DemonlistBCKG.png");
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        text-align: center;
+        font-family: Sofia, sans-serif;
+        cursor: default;
+    }
+
+    header h1 { animation: rainbow 6s linear infinite; }
+
+    @keyframes rainbow {
+        0% { color: #ff3c3c; }
+        20% { color: #ffb300; }
+        40% { color: #00ff88; }
+        60% { color: #00d9ff; }
+        80% { color: #8b5cf6; }
+        100% { color: #ff3c3c; }
+    }
+
+    /*home button*/
+    .home {
+        color: rgb(37, 101, 153);
+        border: 4px solid rgb(53, 122, 74);
+        text-decoration: none;
+        display: inline-block;
+        padding: 10px 15.5px 10px 15.5px;
+        border-radius: 14px;
+        text-shadow: 0px 0px 50px rgb(37, 101, 153);
+        transition: box-shadow 0.2s ease-in-out, color 0.2s ease-in-out;
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+    .home:hover {
+        box-shadow: -1px 1px 30px 1px;
+        color: rgb(53, 122, 74);
+    }
+
+    /* table configs — Apple Liquid Glass tiles.
+       Translucent material, backdrop blur + saturation, bright specular
+       edges, soft inner refraction and a diffused drop shadow. */
+    table {
+        border-collapse: separate;
+        border-spacing: 10px 14px;
+        background: transparent;
+        margin: 18px auto 0;
+        max-width: 100%;
+    }
+    td, th {
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 24px;
+        text-align: center;
+        margin: auto;
+        font-size: 30px;
+        position: relative;
+        transition: transform 0.25s ease-in-out, filter 0.25s ease-in-out;
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.65),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+            inset 1px 0 1px rgba(255, 255, 255, 0.25),
+            inset -1px 0 1px rgba(255, 255, 255, 0.10),
+            inset 0 -14px 24px rgba(255, 255, 255, 0.07),
+            0 14px 34px rgba(0, 0, 0, 0.30);
+        backdrop-filter: blur(18px) saturate(160%) brightness(1.06);
+        -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.06);
+    }
+    td { padding: 90px; }
+    /* rank + creator tiles: frosted glass material */
+    td:not(.lvl) {
+        background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.14));
+    }
+    th {
+        padding: 20px;
+        background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.10) 45%, rgba(255, 255, 255, 0.18));
+        color: #fff;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Level cells — same look as td#one..td#ten, but driven by data */
+    td.lvl {
+        background-image: linear-gradient(var(--d1, rgba(0,0,0,0.4)), var(--d2, rgba(0,0,0,0.4))), var(--bg, none);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    /* Liquid-glass sheen: specular highlight sweep + a touch of refraction
+       (saturation/brightness) over the level picture. */
+    td.lvl::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(155deg,
+            rgba(255, 255, 255, 0.34) 0%,
+            rgba(255, 255, 255, 0.10) 34%,
+            rgba(255, 255, 255, 0) 55%,
+            rgba(255, 255, 255, 0.12) 100%);
+        backdrop-filter: blur(1.5px) saturate(150%) brightness(1.05);
+        -webkit-backdrop-filter: blur(1.5px) saturate(150%) brightness(1.05);
+        opacity: 0.75;
+        transition: opacity 0.25s ease-in-out;
+        pointer-events: none;
+        z-index: 0;
+    }
+    td.lvl:hover {
+        transform: scale(1.1);
+        z-index: 1;
+        filter: brightness(1.25);
+    }
+    td.lvl:hover::before { opacity: 1; }
+
+    a {
+        transition: color 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
+        text-decoration: none;
+    }
+    td.lvl a {
+        position: relative;
+        z-index: 1; /* text stays above the glass sheen */
+        color: var(--tc, #ffffff);
+        text-shadow: 3px 3px 3px var(--ts, transparent);
+    }
+    td.lvl:hover a {
+        color: var(--htc, var(--tc, #ffffff));
+        text-shadow: 3px 3px 3px var(--hts, var(--ts, transparent));
+    }
+    td.lvl.hl:hover a span.ch { color: var(--htc) !important; }
+
+    /* (NEW) badge — same as original #new */
+    .badge {
+        display: flex;
+        justify-content: right;
+        position: relative;
+        top: -40px;
+        right: 10px;
+        font-size: small;
+    }
+
+    .mobile-warning-overlay {
+        position: fixed;
+        top: -40px;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: none;
+        background-color: #121212;
+        color: #ffffff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: sans-serif;
+        font-size: 40px;
+        font-weight: bold;
+        text-align: center;
+        padding: 20px;
+        z-index: 9999;
+        animation: hideOverlay 1s forwards;
+    }
+    @keyframes hideOverlay {
+        0% { opacity: 1; visibility: visible; }
+        70% { opacity: 1; }
+        100% { opacity: 0; visibility: hidden; }
+    }
+
+    /* ================= NEW: admin / CMS styles ================= */
+    .lock {
+        color: rgb(37, 101, 153);
+        border: 4px solid rgb(53, 122, 74);
+        background: transparent;
+        display: inline-block;
+        padding: 10px 15.5px;
+        border-radius: 14px;
+        text-shadow: 0px 0px 50px rgb(37, 101, 153);
+        transition: box-shadow 0.2s ease-in-out, color 0.2s ease-in-out;
+        position: fixed;
+        top: 0;
+        right: 0;
+        cursor: pointer;
+        z-index: 50;
+    }
+    .lock:hover { box-shadow: 1px 1px 30px 1px; color: rgb(53, 122, 74); }
+    .lock .material-icons { font-size: 50px; }
+
+    .admin-ctrls {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 14px;
+    }
+    .admin-ctrls button, .btn {
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background: rgba(18, 18, 24, 0.85);
+        border: 2px solid rgb(53, 122, 74);
+        border-radius: 10px;
+        padding: 6px 10px;
+        cursor: pointer;
+        transition: background 0.2s, box-shadow 0.2s;
+    }
+    .admin-ctrls button:hover, .btn:hover { background: rgb(53, 122, 74); box-shadow: 0 0 14px rgba(53,122,74,.8); }
+    .btn.primary { background: rgb(53, 122, 74); }
+    .btn.primary:hover { background: rgb(66, 150, 92); }
+    .btn.danger { border-color: #c0392b; }
+    .btn.danger:hover, .admin-ctrls button.del:hover { background: #c0392b; box-shadow: 0 0 14px rgba(192,57,43,.8); }
+    .btn:disabled { opacity: .5; cursor: wait; }
+
+    #adminBar {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        background: rgba(12, 12, 16, 0.92);
+        border: 2px solid rgb(53, 122, 74);
+        border-radius: 16px;
+        z-index: 9000;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        max-width: calc(100vw - 28px);
+        box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    }
+    #adminBar.show { display: flex; }
+    #adminBar .who { color: #9fe0b0; margin-right: 6px; }
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9500;
+        padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+        background: #15151c;
+        border: 3px solid rgb(53, 122, 74);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 620px;
+        max-height: 90vh;
+        overflow: auto;
+        text-align: left;
+        padding: 24px;
+        font-family: system-ui, sans-serif;
+        color: #fff;
+        box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    }
+    .modal-box h2 {
+        font-family: Sofia, sans-serif;
+        margin: 0 0 4px;
+        font-size: 28px;
+        animation: rainbow 6s linear infinite;
+    }
+    .modal-box .sub { color: #aaa; font-size: 13px; margin: 0 0 18px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #cfd; margin-bottom: 5px; }
+    .field .hint { font-size: 11px; color: #888; margin-top: 4px; }
+    .field input[type=text], .field input[type=email], .field input[type=password],
+    .field input[type=url], .field input[type=number], .field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        background: #0d0d12;
+        border: 1px solid #333;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: rgb(53, 122, 74); box-shadow: 0 0 0 2px rgba(53,122,74,.35); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .color-combo { display: flex; gap: 6px; }
+    .color-combo input[type=color] { width: 42px; height: 38px; padding: 0; border: 1px solid #333; border-radius: 8px; background: #0d0d12; cursor: pointer; }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+    .err { background: rgba(192,57,43,.15); border: 1px solid #c0392b; color: #ff9b8f; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .err.show { display: block; }
+
+    .upload-zone {
+        border: 2px dashed #444;
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+        color: #aaa;
+        font-size: 13px;
+        cursor: pointer;
+        transition: border-color .2s, background .2s;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: rgb(53, 122, 74); background: rgba(53,122,74,.08); color: #fff; }
+
+    .preview-wrap { margin: 6px 0 18px; overflow: hidden; border-radius: 10px; background: rgb(201, 105, 15) url("https://vericodified.github.io/geosite/DemonlistBCKG.png") center/cover; padding: 14px; }
+    .preview-wrap table { width: 100%; }
+    .preview-wrap td { padding: 45px 20px; font-family: Sofia, sans-serif; font-size: 28px; }
+    .preview-wrap td.lvl:hover { transform: scale(1.03); }
+
+    details.adv { margin: 4px 0 10px; }
+    details.adv summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #9fe0b0; margin-bottom: 10px; }
+
+    pre.sql {
+        background: #0b0b0f;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: #b9f5c8;
+        overflow: auto;
+        max-height: 260px;
+        white-space: pre;
+    }
+    ol.steps { padding-left: 20px; font-size: 14px; line-height: 1.6; color: #ddd; }
+    ol.steps b { color: #fff; }
+    ol.steps code { background: #0b0b0f; padding: 1px 5px; border-radius: 4px; color: #9fe0b0; font-size: 12px; }
+
+    #toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-120px);
+        background: #15151c;
+        border: 2px solid rgb(53, 122, 74);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        z-index: 10000;
+        transition: transform .3s ease;
+        max-width: 90vw;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.bad { border-color: #c0392b; }
+
+    .empty-row td { padding: 40px; font-size: 20px; color: #ddd; }
+    /* ================= MOBILE LAYOUT ================= */
+    /* Hidden on desktop: phones and narrow windows get a completely different
+       layout — stacked cards with a rank chip, big level name and creator. */
+    .mobile-list { display: none; }
+    @media (max-width: 1024px) {
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            padding-bottom: 84px;
+            background-attachment: scroll;
+            overflow-x: hidden;
+        }
+        /* header: leave room for the floating home / lock buttons */
+        header { padding: 86px 20px 6px; }
+        header h1 {
+            font-size: clamp(1.55rem, 6.4vw, 2.3rem);
+            line-height: 1.2;
+            margin: 0 0 10px;
+            padding: 0 4px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+        }
+        header p {
+            font-size: .95rem;
+            line-height: 1.5;
+            margin: 0 auto;
+            max-width: 560px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, .6);
+        }
+        main { padding: 0 14px; }
+        main > table { display: none; }
+        .mobile-list {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 600px;
+            margin: 22px auto 0;
+            text-align: left;
+        }
+        .m-card {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .45);
+            outline: 1px dashed rgba(255, 255, 255, .32);
+            outline-offset: -6px;
+            background-image: linear-gradient(var(--d1, rgba(0, 0, 0, .4)), var(--d2, rgba(0, 0, 0, .4))), var(--bg, none);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
+            font-family: 'Sofia', sans-serif;
+        }
+        .m-link {
+            display: flex;
             align-items: center;
-            
-            /* Typography */
-            font-family: sans-serif;
-            font-size: 40px;
-            font-weight: bold;
+            gap: 14px;
+            padding: 22px 18px 24px;
+            min-height: 132px;
+            box-sizing: border-box;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .m-link:active { background: rgba(0, 0, 0, .2); }
+        .m-rank {
+            flex: 0 0 auto;
+            min-width: 58px;
+            padding: 9px 10px;
+            box-sizing: border-box;
             text-align: center;
-            padding: 20px;
-            
-            /* Layer it above everything else */
-            z-index: 9999; 
-            
-            /* Run the 'hideOverlay' animation for 4 seconds */
-            animation: hideOverlay 1s forwards;
+            border: 2px dashed rgba(255, 255, 255, .65);
+            border-radius: 14px;
+            background: rgba(10, 10, 14, .45);
+            color: #fff;
+            font-size: 25px;
+            line-height: 1.1;
+            text-shadow: 2px 2px 3px #000;
         }
-
-        /* The 4-Second Animation */
-        @keyframes hideOverlay {
-            0% {
-                opacity: 1;
-                visibility: visible;
-            }
-            70% {
-                opacity: 1; /* Keep it solid until near the end */
-            }
-            100% {
-                opacity: 0;
-                visibility: hidden; /* Removes it so you can click the page underneath */
-            }
+        .m-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+        .m-name {
+            font-size: clamp(22px, 6.6vw, 31px);
+            line-height: 1.18;
+            color: var(--tc, #fff);
+            text-shadow: 2px 2px 4px var(--ts, transparent);
+            overflow-wrap: anywhere;
         }
-
-
+        .m-creator {
+            font-size: 14px;
+            color: #fff;
+            text-shadow: 1px 1px 3px #000;
+            opacity: .95;
+        }
+        .m-badge {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-family: 'Sofia', sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 3px #000;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .m-empty {
+            padding: 34px 18px;
+            text-align: center;
+            font-family: 'Sofia', sans-serif;
+            font-size: 18px;
+            color: #fff;
+            text-shadow: 1px 1px 3px #000;
+            background: rgba(10, 10, 14, .45);
+            border: 1px dashed rgba(255, 255, 255, .45);
+            border-radius: 18px;
+        }
+        /* admin controls live in a strip at the bottom of each card */
+        .m-admin {
+            display: flex;
+            gap: 8px;
+            margin: 0;
+            padding: 8px 12px;
+            justify-content: stretch;
+            background: rgba(8, 8, 12, .72);
+            border-top: 1px dashed rgba(255, 255, 255, .3);
+        }
+        .m-admin button {
+            flex: 1 1 0;
+            min-height: 44px;
+            font-size: 14px;
+            padding: 8px 4px;
+            white-space: nowrap;
+        }
+        /* floating nav buttons: smaller so they don't cover the title */
+        .home, .lock {
+            top: 12px;
+            padding: 6px 9px;
+            border-width: 3px;
+            border-radius: 12px;
+            background: rgba(10, 10, 14, .4);
+        }
+        .home { left: 12px; }
+        .lock { right: 12px; }
+        .home .material-icons, .lock .material-icons { font-size: 30px !important; }
+        /* admin bar (visible after login) */
+        #adminBar { bottom: 10px; gap: 6px; padding: 8px 10px; width: calc(100vw - 24px); }
+        #adminBar .btn { flex: 1 1 auto; min-height: 40px; font-size: 12.5px; padding: 6px 8px; }
+        /* popups: comfortable on a phone, 16px inputs stop iOS zooming in */
+        .modal { padding: 14px; }
+        .modal-box { padding: 18px; }
+        .modal-box h2 { font-size: 24px; }
+        .field input[type=text], .field input[type=email], .field input[type=password],
+        .field input[type=url], .field input[type=number], .field textarea {
+            font-size: 16px;
+            padding: 11px 12px;
+        }
+        .row2 { grid-template-columns: 1fr; }
+        .color-combo input[type=text] { font-size: 13px; }
+        .upload-zone { padding: 18px 12px; touch-action: manipulation; }
+        .actions .btn { flex: 1 1 auto; min-height: 44px; font-size: 15px; }
+        .btn { min-height: 40px; touch-action: manipulation; }
+        .preview-wrap { padding: 8px; }
+        .preview-wrap td { padding: 30px 10px; font-size: 22px; }
+    }
+    /* Tablets in landscape / small laptop windows: shrink the desktop glass
+       table a little so it still fits instead of scrolling sideways. */
+    @media (min-width: 1025px) and (max-width: 1420px) {
+        td { padding: 50px 22px; font-size: 26px; }
+        th { padding: 16px 22px; font-size: 26px; }
+    }
