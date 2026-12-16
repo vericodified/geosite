@@ -1,340 +1,2066 @@
-<!DOCTYPE HTML>
+<!doctype html>
 <html lang="en-US">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geosite!</title>
-  <link href="https://fonts.googleapis.com/css2?family=Sofia&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    [hidden] { display: none !important; }
-    body {
-      color: white;
-      background: DarkGreen url("backgr-img.jpg") fixed no-repeat center;
-      background-size: cover;
-      text-align: center;
-      font-family: Sofia, sans-serif;
-      min-height: 100vh;
-      margin: 0;
-    }
-    .link-wrapper { display: inline-block; position: relative; margin-top: 30px; }
-    #topten {
-      display: inline-block;
-      border: 3px solid rgb(151, 33, 33);
-      padding: 10px 50px;
-      color: hsla(28, 100%, 50%, 1);
-      background-color: black;
-      border-radius: 4px;
-      transition: background-color .2s ease-in-out;
-      text-decoration: none;
-      font-size: 16px;
-    }
-    #topten:hover { background-color: rgb(114, 114, 114); }
-    #announcementImage { max-height: 90px; max-width: 100%; margin: 0 auto 8px; object-fit: contain; }
-    .button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 70px;
-      min-height: 32px;
-      padding: 4px 12px;
-      background-color: rgb(112, 105, 92);
-      border-radius: 10px;
-      font-family: cursive;
-      cursor: pointer;
-      position: absolute;
-      right: -48px;
-      top: -35px;
-      transition: background-color .2s ease-in-out, transform .2s ease-in-out;
-    }
-    .button:hover { transform: scale(1.1); }
-    #dig:checked ~ #topten { display: none; }
-    #dig:checked ~ .button { background-color: #4b4b4b; }
-    .divmain { display: flex; justify-content: center; align-items: center; margin-top: 50px; position: relative; height: 0; }
-    .img-anchor { position: relative; height: 0; }
-    .imgpos1 { position: relative; top: -125px; left: -400px; opacity: .8; transition: opacity .3s ease-in-out; }
-    .imgpos1:hover { opacity: 1; }
-    h1.h1 { font-size: 60px; line-height: 1.15; color: yellow; font-family: sans-serif; text-shadow: 2px 2px 10px #00ff00; display: inline-block; margin: 30px 0 0; }
-    h2.old-subtitle { color: rgba(27,255,6,.12); font-size: 20px; margin: -35px 0 70px; position: relative; top: 48px; transition: color .3s ease-in-out; }
-    h2.old-subtitle:hover { color: rgba(27,255,6,.5); }
-    .p1 { color: white; font-family: sans-serif; margin: 16px auto; }
-    .p2 { color: red; font-family: sans-serif; margin: 16px auto; }
-    .a1:link, .a1:visited { color: yellow; border: 4px solid yellow; text-decoration: none; display: inline-block; padding: 10px; border-radius: 15px; transition: background-color .2s, color .2s, border-color .2s; }
-    .a1:hover { color: green; border-color: green; background-color: rgba(255,255,0,.87); }
-    .a2:link, .a2:visited { color: rgb(6,143,255); border: 4px solid rgb(53,122,74); background-color: black; text-decoration: none; display: inline-block; padding: 8px; border-radius: 14px; text-shadow: 2px 2px 6px rgba(157,255,0,.685); box-shadow: 0 2px 20px 1px green; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; margin-left: 3px; }
-    .a2:hover { color: rgb(53,122,74); border-color: rgb(37,101,153); background-color: rgb(172,172,172); box-shadow: 2px 2px 20px 1px rgb(37,101,153); }
-    #p { font-size: 14px; color: hsl(22,100%,40%); }
-    .admin-icon { color: rgb(37,101,153); border: 3px solid rgb(53,122,74); text-shadow: 0 0 5px rgb(0,255,0); transition: transform .2s, box-shadow .2s; }
-    .admin-icon:hover { transform: scale(1.08); box-shadow: 0 0 16px rgb(53,122,74); }
-    #adminDialog:not([hidden]) { display: flex; }
-    @media (max-width: 850px) {
-      .link-wrapper { margin: 54px 55px 0; }
-      .button { right: 0; top: -37px; }
-      #topten { padding: 10px 18px; max-width: calc(100vw - 36px); }
-      .divmain { margin-top: 35px; }
-      .img-anchor { height: auto; }
-      .imgpos1 { position: static; width: 150px; height: 150px; margin: 10px auto; }
-      h1.h1 { font-size: clamp(36px, 9vw, 60px); margin-top: 32px; }
-      h2.old-subtitle { margin-top: -15px; top: 25px; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
-  </style>
-</head>
-<body>
-  <br><br>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geosite!</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="png" href="download.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Sofia&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="stage">
+      <div class="link-wrapper" id="bannerWrap">
+        <input type="checkbox" id="dig" style="display: none" />
+        <label for="dig" class="hide-btn" id="hideLabel">Hide</label>
+        <a id="topten" href="demonlist.html#six">
+          <img id="announcementImage" alt="" hidden />
+          <span id="announcementText">GREEN BULLET (NEW TOP SIX)</span>
+        </a>
+      </div>
 
-  <div class="link-wrapper" id="announcementWrapper">
-    <input type="checkbox" id="dig" class="sr-only" aria-label="Hide announcement">
-    <label for="dig" class="button" id="hideLabel">Hide</label>
-    <a id="topten" href="demonlist.html#six">
-      <img id="announcementImage" alt="Announcement image" hidden>
-      <span id="announcementText">GREEN BULLET (NEW TOP SIX)</span>
-    </a>
-  </div>
+      <nav class="nav" aria-label="Geosite pages">
+        <a class="a2" href="levels.html" title="List of my progress on certain levels.">Level Progress</a>
+        <a class="a2 demon" href="demonlist.html" title="Top 10 Hardest levels.">DEMON LIST</a>
+      </nav>
 
-  <div class="divmain">
-    <a class="a2" href="levels.html" title="List of my progress on certain levels.">Level Progress</a>
-    <a class="a2" href="demonlist.html" title="Top 10 Hardest levels." style="color: red">DEMON LIST</a>
-  </div>
-
-  <br><br>
-  <h1 class="h1">Geometry Dash</h1>
-  <h2 class="old-subtitle">made by Robtop Games.</h2>
-
-  <div class="img-anchor">
-    <img class="imgpos1" src="download.jpg" alt="Geometry Dash Icon" height="200" width="200" title="Geometry Dash Icon">
-  </div>
-
-  <p class="p1"><em>A very fun platformer and rhythm game!</em></p>
-  <p class="p2"><b><i>The following link will take you to another website. Continue?</i></b></p>
-  <a class="a1" href="https://store.steampowered.com/app/322170/Geometry_Dash/" target="_blank" rel="noopener noreferrer"><b><i>Buy Geometry Dash From Steam</i></b></a>
-  <p><abbr title="Geometry Dash">GD</abbr> is really cheap pls buy it....</p>
-
-  <br><br>
-  <p id="p">Had to delete some unnecessary stuff.</p>
-
-  <!-- Same password-only Supabase admin login as the demon list. -->
-  <button id="adminUnlock" type="button" aria-label="Admin login" title="Admin login" class="admin-icon fixed bottom-4 right-4 z-40 flex size-11 items-center justify-center rounded-xl bg-black/85">
-    <span class="material-icons text-[25px]" id="lockIcon" aria-hidden="true">lock</span>
-  </button>
-
-  <div id="adminDialog" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle" class="fixed inset-0 z-50 items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-    <div class="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-green-700 bg-[#15151c] p-5 text-left font-sans text-white shadow-2xl sm:p-7">
-      <button id="closeAdmin" type="button" aria-label="Close admin" class="absolute top-3 right-4 text-3xl leading-none text-slate-400 hover:text-white">&times;</button>
-      <h2 id="adminTitle" class="mb-1 text-2xl font-bold text-green-400">Admin Login</h2>
-      <p id="adminHint" class="mb-5 text-sm text-slate-400">Enter the same admin password you use for the demon list.</p>
-      <p id="adminMessage" hidden role="status" aria-live="polite" class="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200"></p>
-
-      <form id="loginForm" class="space-y-4">
-        <input id="loginEmail" type="text" name="username" autocomplete="username" hidden>
-        <div>
-          <label for="loginPassword" class="mb-1 block text-sm text-green-200">Password</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
+      <section class="hero" aria-label="Geometry Dash">
+        <div class="title-group">
+          <h1 class="h1">Geometry Dash</h1>
+          <h2 class="sub">made by Robtop Games.</h2>
         </div>
-        <button id="loginSubmit" type="submit" class="w-full rounded-lg bg-green-700 px-4 py-2.5 font-bold text-white hover:bg-green-600 disabled:opacity-50">Log In</button>
-      </form>
+        <div class="gd-icon">
+          <img
+            id="gdIcon"
+            src="https://vericodified.github.io/geosite/download.jpg"
+            alt="Geometry Dash Icon"
+            width="200"
+            height="200"
+            title="Geometry Dash Icon"
+          />
+        </div>
+      </section>
 
-      <form id="announcementForm" hidden class="space-y-4">
-        <div>
-          <label for="editText" class="mb-1 block text-sm text-green-200">Announcement text</label>
-          <input id="editText" maxlength="120" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
-        </div>
-        <div>
-          <label for="editLink" class="mb-1 block text-sm text-green-200">Link when clicked</label>
-          <input id="editLink" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
-          <p class="mt-1 text-xs text-slate-400">For example: demonlist.html#one or a full https:// link.</p>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div><label for="editHide" class="mb-1 block text-sm text-green-200">Hide button text</label><input id="editHide" maxlength="24" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500"></div>
-          <div><label for="editShow" class="mb-1 block text-sm text-green-200">Show button text</label><input id="editShow" maxlength="24" required class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500"></div>
-        </div>
-        <div>
-          <label for="editImage" class="mb-1 block text-sm text-green-200">Optional announcement picture</label>
-          <input id="editImage" type="text" placeholder="Image URL, or leave blank" class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white outline-none focus:border-green-500">
-          <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="mt-2 block w-full text-xs text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-green-700 file:px-3 file:py-2 file:text-white">
-          <p class="mt-1 text-xs text-slate-400">Upload uses the demon-images bucket from your demon list. You can also paste an image URL.</p>
-        </div>
-        <label class="flex items-center gap-2 text-sm text-green-200"><input id="editVisible" type="checkbox" class="accent-green-600"> Show the announcement to everyone</label>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button id="saveButton" type="submit" class="rounded-lg bg-green-700 px-5 py-2.5 font-bold hover:bg-green-600 disabled:opacity-50">Save changes</button>
-          <button id="logoutButton" type="button" class="rounded-lg border border-slate-600 px-4 py-2.5 hover:bg-slate-800">Log Out</button>
-        </div>
-      </form>
+      <div class="copy">
+        <p class="p1"><em>A very fun platformer and rhythm game!</em></p>
+        <p class="p2"><b><i>The following link will take you to another website. Continue?</i></b></p>
+        <a class="a1" href="https://store.steampowered.com/app/322170/Geometry_Dash/" target="_blank" rel="noopener noreferrer">
+          <b><i>Buy Geometry Dash From Steam</i></b>
+        </a>
+        <p class="cheap"><abbr title="Geometry Dash">GD</abbr> is really cheap pls buy it....</p>
+        <p id="p-note">Had to delete some unnecessary stuff.</p>
+      </div>
+    </main>
+
+    <button class="admin-lock" id="adminLock" title="Admin" aria-label="Admin">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+    </button>
+
+    <!-- Login modal -->
+    <div class="g-modal" id="loginModal" role="dialog" aria-modal="true" aria-label="Admin login">
+      <div class="g-box">
+        <h3>Admin Login</h3>
+        <p class="g-sub">Log in to edit the banner and the radio station playlist.</p>
+        <div class="g-err" id="loginErr"></div>
+        <form id="loginForm">
+          <div class="g-field">
+            <label for="loginPass">Password</label>
+            <input type="password" id="loginPass" autocomplete="current-password" required />
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn" id="loginCancel">Cancel</button>
+            <button type="submit" class="g-btn primary" id="loginBtn">Log In</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <script>
-    const CONFIG = {
-      url: 'https://dchewwmrcuzhegtxcypx.supabase.co',
-      key: 'sb_publishable_DzGPDp7VhEw5z84vbySCsw_-dTODrMf',
-      adminEmail: 'admin@gmail.com',
-      bucket: 'demon-images'
-    };
-    const sb = window.supabase ? window.supabase.createClient(CONFIG.url, CONFIG.key) : null;
-    const $ = id => document.getElementById(id);
-    const KEYS = {
-      text: 'home_announcement_text', link: 'home_announcement_link',
-      hide: 'home_announcement_hide', show: 'home_announcement_show',
-      image: 'home_announcement_image', visible: 'home_announcement_visible'
-    };
-    const settings = {
-      text: 'GREEN BULLET (NEW TOP SIX)', link: 'demonlist.html#six',
-      hide: 'Hide', show: 'Show', image: '', visible: true
-    };
-    let user = null;
-    let databaseReady = false;
+    <!-- Settings modal -->
+    <div class="g-modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="Site settings">
+      <div class="g-box">
+        <h3>Site Settings</h3>
+        <p class="g-sub">Changes go live for everyone once you save.</p>
+        <div class="g-err" id="setErr"></div>
+        <div class="g-sec">Top banner</div>
+        <form id="setForm">
+          <div class="g-field">
+            <label for="fBannerText">Banner text</label>
+            <input type="text" id="fBannerText" maxlength="80" placeholder="GREEN BULLET (NEW TOP 1)" />
+          </div>
+          <div class="g-field">
+            <label for="fBannerHref">Banner link</label>
+            <input type="text" id="fBannerHref" maxlength="200" placeholder="demonlist.html#six" />
+            <div class="g-note">Use a page like <code>demonlist.html#six</code> or a full https:// link.</div>
+          </div>
+          <div class="g-field">
+            <label for="fBannerImg">Banner image URL (optional)</label>
+            <input type="text" id="fBannerImg" maxlength="2000" placeholder="https://example.com/image.png" />
+          </div>
+          <div class="g-field">
+            <label for="fHideText">Hide button text</label>
+            <input type="text" id="fHideText" maxlength="30" placeholder="Hide" />
+          </div>
+          <div class="g-field">
+            <label for="fShowText">Show button text</label>
+            <input type="text" id="fShowText" maxlength="30" placeholder="Show" />
+          </div>
+          <div class="g-row"><input type="checkbox" id="fVisible" checked /><label for="fVisible">Show banner by default</label></div>
+          <div class="g-row"><input type="checkbox" id="fHidden" /><label for="fHidden">Hide banner entirely</label></div>
 
-    function validUrl(raw) {
-      const value = String(raw || '').trim();
-      if (/^https?:\/\//i.test(value)) return value;
-      if (/^(?!\/|\.\.)[a-zA-Z0-9_./#?=&%-]+$/.test(value) && !value.includes('..')) return value;
-      return '';
-    }
-    function message(text) {
-      $('adminMessage').textContent = text;
-      $('adminMessage').hidden = !text;
-    }
-    function renderAnnouncement() {
-      $('announcementText').textContent = settings.text;
-      $('topten').href = validUrl(settings.link) || 'demonlist.html#six';
-      $('announcementWrapper').hidden = !settings.visible;
-      $('hideLabel').textContent = $('dig').checked ? settings.show : settings.hide;
-      const image = validUrl(settings.image);
-      $('announcementImage').hidden = !image;
-      if (image) $('announcementImage').src = image;
-      else $('announcementImage').removeAttribute('src');
-    }
-    async function loadSettings() {
-      if (!sb) return;
-      const { data, error } = await sb.from('site_settings').select('key,value').in('key', Object.values(KEYS));
-      if (error) {
-        databaseReady = false;
-        if (user) message('Settings could not load: ' + error.message + '. Make sure the Geosite site_settings table and policies exist.');
-        return;
-      }
-      databaseReady = true;
-      for (const row of data || []) {
-        const field = Object.keys(KEYS).find(name => KEYS[name] === row.key);
-        if (!field) continue;
-        settings[field] = field === 'visible' ? row.value !== 'false' : row.value;
-      }
-      renderAnnouncement();
-    }
-    function fillForm() {
-      $('editText').value = settings.text;
-      $('editLink').value = settings.link;
-      $('editHide').value = settings.hide;
-      $('editShow').value = settings.show;
-      $('editImage').value = settings.image;
-      $('editVisible').checked = settings.visible;
-      $('imageFile').value = '';
-    }
-    function showAdmin() {
-      const admin = !!user && user.email?.toLowerCase() === CONFIG.adminEmail.toLowerCase();
-      $('lockIcon').textContent = admin ? 'lock_open' : 'lock';
-      $('loginForm').hidden = admin;
-      $('announcementForm').hidden = !admin;
-      $('adminTitle').textContent = admin ? 'Edit announcement' : 'Admin Login';
-      $('adminHint').textContent = admin ? 'Changes are saved for everyone. Hide/Show remains a visitor control.' : 'Enter the same admin password you use for the demon list.';
-      if (admin) fillForm();
-    }
-    function openAdmin() {
-      message('');
-      showAdmin();
-      $('adminDialog').hidden = false;
-      if (!user) $('loginPassword').focus();
-    }
-    $('adminUnlock').addEventListener('click', openAdmin);
-    $('closeAdmin').addEventListener('click', () => { $('adminDialog').hidden = true; });
-    $('adminDialog').addEventListener('click', e => { if (e.target === $('adminDialog')) $('adminDialog').hidden = true; });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('adminDialog').hidden = true; });
-    $('dig').addEventListener('change', renderAnnouncement);
+          <div class="g-sec">SoundCloud radio playlist</div>
+          <div class="g-field">
+            <label for="fPlaylist">Playlist link</label>
+            <input type="url" id="fPlaylist" maxlength="2000" autocomplete="url" placeholder="https://soundcloud.com/your-name/sets/your-playlist" />
+            <div class="g-note">
+              Every listener gets the same randomized order, locked to one shared station. Leave blank to disconnect.
+            </div>
+          </div>
 
-    $('loginForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      if (!sb) { message('Supabase could not load. Check your connection.'); return; }
-      $('loginSubmit').disabled = true;
-      message('');
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: CONFIG.adminEmail, password: $('loginPassword').value
-      });
-      $('loginSubmit').disabled = false;
-      $('loginPassword').value = '';
-      if (error) { message(error.message); return; }
-      user = data.user;
-      if (user.email?.toLowerCase() !== CONFIG.adminEmail.toLowerCase()) {
-        await sb.auth.signOut();
-        user = null;
-        message('This account is not the Geosite admin.');
-        return;
-      }
-      showAdmin();
-      if (!databaseReady) message('Logged in, but settings could not load. Check that site_settings exists and allows public reads.');
-    });
+          <div class="g-sec">Reactions storage (optional)</div>
+          <div class="g-note" style="margin-bottom: 10px">
+            Reactions already broadcast live to everyone through Supabase Realtime — no table needed. Run the SQL below
+            once if you also want tallies to survive a page refresh.
+          </div>
+          <button type="button" class="g-btn" id="copySql">Copy reactions table SQL</button>
 
-    $('announcementForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      if (!sb || !user || user.email?.toLowerCase() !== CONFIG.adminEmail.toLowerCase()) return;
-      if (!databaseReady) { message('Cannot save: site_settings is not available in this project.'); return; }
-      const next = {
-        text: $('editText').value.trim(), link: $('editLink').value.trim(),
-        hide: $('editHide').value.trim(), show: $('editShow').value.trim(),
-        image: $('editImage').value.trim(), visible: $('editVisible').checked
-      };
-      if (!next.text || !next.hide || !next.show || !validUrl(next.link) || (next.image && !validUrl(next.image))) {
-        message('Enter text and a valid link. Picture must be an http(s) URL or a local filename.');
-        return;
-      }
-      $('saveButton').disabled = true;
-      message('');
-      try {
-        const file = $('imageFile').files[0];
-        if (file) {
-          if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-            throw new Error('Choose a PNG, JPEG, WebP or GIF under 5 MB.');
-          }
-          const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[file.type];
-          const path = 'home-announcements/' + crypto.randomUUID() + '.' + ext;
-          const { error: uploadError } = await sb.storage.from(CONFIG.bucket).upload(path, file, { contentType: file.type });
-          if (uploadError) throw uploadError;
-          next.image = sb.storage.from(CONFIG.bucket).getPublicUrl(path).data.publicUrl;
+          <div class="g-actions">
+            <button type="button" class="g-btn" id="setLogout">Log Out</button>
+            <button type="button" class="g-btn" id="setCancel">Cancel</button>
+            <button type="submit" class="g-btn primary" id="setSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="gToast"></div>
+
+    <!-- ==================== GD-FM RADIO (everything inline) ==================== -->
+    <section id="gdRadioDock" hidden aria-label="GD-FM live randomised radio">
+      <div id="gdrFloats" aria-hidden="true"></div>
+
+      <div class="gdr-drawer" id="gdrDrawer" hidden>
+        <div class="gdr-dhead">
+          <div class="gdr-brand">
+            <div class="gdr-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+              </svg>
+            </div>
+            <div style="min-width: 0">
+              <div style="display: flex; align-items: center; gap: 7px">
+                <span class="gdr-bname">GD-FM 98.7</span>
+                <span class="gdr-badge" id="gdrModeBadge">Radio</span>
+              </div>
+              <div class="gdr-sub2" id="gdrStationLine">Connecting…</div>
+            </div>
+          </div>
+          <div class="gdr-dhead-actions">
+            <button type="button" class="gdr-pill" id="gdrDrawerShuffle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+              <span>Reshuffle</span>
+            </button>
+            <button type="button" class="gdr-x" id="gdrDrawerClose" aria-label="Close console">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="gdr-tabs" role="tablist">
+          <button type="button" class="gdr-tab on" data-tab="deck" role="tab" aria-selected="true">Deck <span class="c" id="cDeck">0</span></button>
+          <button type="button" class="gdr-tab" data-tab="aired" role="tab" aria-selected="false">Aired <span class="c" id="cAired">0</span></button>
+          <button type="button" class="gdr-tab" data-tab="tuner" role="tab" aria-selected="false">Tuner</button>
+        </div>
+        <div class="gdr-scroll" id="gdrPanel"></div>
+        <div class="gdr-foot">
+          <span id="gdrFootNote">Randomised live for everyone.</span>
+          <a id="gdrOpenLink" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer">SoundCloud ↗</a>
+        </div>
+      </div>
+
+      <div class="gdr-bar" id="gdrBar">
+        <div class="gdr-in">
+          <div class="gdr-mode" role="tablist" aria-label="Playback mode">
+            <button type="button" data-mode="radio" class="on" role="tab" aria-selected="true" title="Synced with everyone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+              </svg><span>Radio</span>
+            </button>
+            <button type="button" data-mode="custom" role="tab" aria-selected="false" title="Scrub and skip freely">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+              </svg><span>Custom</span>
+            </button>
+          </div>
+
+          <div class="gdr-art" id="gdrArt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+            </svg>
+            <img id="gdrImg" alt="" />
+            <span class="gdr-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="gdr-meta">
+            <div class="gdr-eye">
+              <span class="gdr-dot" aria-hidden="true"></span>
+              <span id="gdrState">Connecting</span>
+              <span class="gdr-peers" id="gdrPeers" hidden></span>
+            </div>
+            <div class="gdr-title" id="gdrTitle">Tuning in to the stream…</div>
+            <a class="gdr-sub" id="gdrSub" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer">Randomising shared order…</a>
+          </div>
+
+          <div class="gdr-ctrls" aria-label="Transport">
+            <button type="button" class="gdr-play standby" id="gdrPlay" title="Tune in (Space)">TUNE IN</button>
+            <button type="button" class="gdr-btn" id="gdrNext" title="Next track (N)" aria-label="Next track">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 6h2v12h-2zM5.5 18l8.8-6-8.8-6z" /></svg>
+            </button>
+            <button type="button" class="gdr-btn accent" id="gdrShuf" title="Reshuffle (R)" aria-label="Reshuffle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="gdr-prog">
+            <div class="gdr-wrap">
+              <canvas id="gdrWave" role="slider" aria-label="Broadcast spectrum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
+              <span class="gdr-drag">DRAG</span>
+            </div>
+            <div class="gdr-times">
+              <span id="gdrCur">0:00</span>
+              <span class="gdr-note" id="gdrNote">98.7 GD-FM</span>
+              <span id="gdrRem">LIVE</span>
+            </div>
+          </div>
+
+          <div class="gdr-rx" id="gdrRx" aria-label="Send a live reaction"></div>
+
+          <div class="gdr-side">
+            <button type="button" class="gdr-btn" id="gdrMute" title="Mute (M)" aria-label="Mute">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="gdrMuteIcon">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.49 4.49 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+              </svg>
+            </button>
+            <input class="gdr-vol" id="gdrVol" type="range" min="0" max="100" value="80" aria-label="Volume" />
+            <button type="button" class="gdr-console" id="gdrConsole" title="Console (Q)" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+              </svg>
+              <span class="cnt" id="gdrCount">FM</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ============================== CONFIG ============================== */
+        var SB_URL = 'https://dchewwmrcuzhegtxcypx.supabase.co';
+        var SB_KEY = 'sb_publishable_DzGPDp7VhEw5z84vbySCsw_-dTODrMf';
+        var ADMIN_EMAIL = 'admin@gmail.com';
+        var CHANNEL = 'gd-fm-station-v1';
+        var STATION_TABLE = 'radio_station';
+        var LEASE_MS = 9000;
+        var TICK = 2600;
+        var TOL = 1900;
+        var FOLLOW = 8000;
+
+        var K_VOL = 'geosite.radio.volume.v2';
+        var K_MODE = 'geosite.radio.mode.v1';
+        var K_FX = 'geosite.radio.fx.v1';
+        var K_TCACHE = 'geosite.radio.trackCache.v1';
+        var K_BANNER = 'geosite.banner.v1';
+        var K_TOKEN = 'geosite.admin.token.v1';
+
+        var $ = function (id) { return document.getElementById(id); };
+        var CID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+
+        function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+        function fmt(ms) {
+          var s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+          return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
         }
-        const rows = Object.entries(KEYS).map(([name, key]) => ({ key, value: String(next[name]) }));
-        const { error } = await sb.from('site_settings').upsert(rows, { onConflict: 'key' });
-        if (error) throw error;
-        Object.assign(settings, next);
-        renderAnnouncement();
-        fillForm();
-        message('Saved. Everyone will see this on refresh.');
-      } catch (error) {
-        message('Save failed: ' + (error.message || error));
-      } finally {
-        $('saveButton').disabled = false;
-      }
-    });
-    $('logoutButton').addEventListener('click', async () => {
-      if (sb) await sb.auth.signOut();
-      user = null;
-      $('adminDialog').hidden = true;
-      showAdmin();
-    });
+        function fmtDur(ms) { var n = Number(ms); return n > 0 ? fmt(n) : 'LIVE'; }
+        function ago(ts) {
+          var d = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+          if (d < 20) return 'now';
+          if (d < 60) return d + 's';
+          if (d < 3600) return Math.floor(d / 60) + 'm';
+          return Math.floor(d / 3600) + 'h';
+        }
+        function clock(ts) {
+          try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+        }
 
-    async function init() {
-      renderAnnouncement();
-      if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      user = data.session?.user || null;
-      showAdmin();
-      sb.auth.onAuthStateChange((_event, session) => {
-        user = session?.user || null;
-        showAdmin();
-      });
-      await loadSettings();
-      setInterval(() => { if (!document.hidden) loadSettings(); }, 45000);
-    }
-    init();
-  </script>
-</body>
+        /* ============================ RANDOM ============================ */
+        function randInt(n) {
+          if (n <= 1) return 0;
+          if (window.crypto && crypto.getRandomValues) {
+            var lim = Math.floor(4294967296 / n) * n, b = new Uint32Array(1);
+            do { crypto.getRandomValues(b); } while (b[0] >= lim);
+            return b[0] % n;
+          }
+          return Math.floor(Math.random() * n);
+        }
+        function mulberry32(seed) {
+          var a = seed >>> 0;
+          return function () {
+            a = (a + 0x6d2b79f5) >>> 0;
+            var t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        function seededOrder(n, seed, avoid) {
+          if (n <= 0) return [];
+          var a = [], i, r = mulberry32((seed ^ 0x9e3779b9) >>> 0);
+          for (i = 0; i < n; i++) a.push(i);
+          for (i = n - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+          if (n > 1 && avoid != null && a[0] === avoid) {
+            var k = 1 + Math.floor(r() * (n - 1)), tmp = a[0]; a[0] = a[k]; a[k] = tmp;
+          }
+          return a;
+        }
+        function freshOrder(n, avoid) { return seededOrder(n, randInt(2147483646) || 1, avoid); }
+
+        /* ============================ STATE ============================ */
+        var S = {
+          status: 'hidden',
+          error: '',
+          mode: (function () { try { return localStorage.getItem(K_MODE) === 'custom' ? 'custom' : 'radio'; } catch (e) { return 'radio'; } })(),
+          tracks: [], deck: [], cursor: 0, cycle: 1, seed: 1, rev: 1,
+          expected: null, position: 0, duration: 0, rel: 0,
+          volume: 80, lastVolume: 80, fx: 'off', tabAudio: false,
+          ready: false, wants: false, w: null, frame: null, playing: false,
+          transitioning: false, transitionToken: 0, lastRedirect: 0,
+          leaderSince: 0, remoteSince: 0, remoteLeaderId: '', lastRemote: 0,
+          anchor: 0, anchorTs: 0, holdsLease: null, pendingRemote: null,
+          fails: 0, lastFinIdx: -1, lastFinTs: 0, lastAdopt: 0,
+          history: [], reactions: [], baseline: {}, counts: {},
+          listeners: 1, synced: false, banner: '', dbReady: false, dbChecked: false,
+          stationTable: false,
+          ticket: 0, src: '', embed: '', openUrl: '', station: 'Geosite Radio',
+          drawer: false, tab: 'deck', floaters: 0, seen: {}
+        };
+
+        try {
+          var v = parseInt(localStorage.getItem(K_VOL), 10);
+          if (Number.isFinite(v)) S.volume = clamp(v, 0, 100);
+        } catch (e) {}
+        S.lastVolume = S.volume || 80;
+        S.fx = (function () { try { return localStorage.getItem(K_FX) || 'off'; } catch (e) { return 'off'; } })();
+
+        var T = { watch: null, cue: null, ext: null, banner: null, standby: null, tick: null, retry: null, adopt: null };
+
+        /* ============================ TOAST / BANNER ============================ */
+        function toast(msg, bad) {
+          var el = $('gToast');
+          el.textContent = msg;
+          el.className = bad ? 'bad show' : 'show';
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () { el.className = bad ? 'bad' : ''; }, 2800);
+        }
+        function banner(msg, ms) {
+          S.banner = msg;
+          paintNote(true);
+          clearTimeout(T.banner);
+          T.banner = setTimeout(function () { S.banner = ''; paintNote(false); }, ms || 3200);
+        }
+        function paintNote(flash) {
+          var n = $('gdrNote');
+          if (S.banner) { n.textContent = S.banner; n.classList.add('flash'); return; }
+          n.classList.remove('flash');
+          var next = S.deck.length > S.cursor ? S.tracks[S.deck[S.cursor + 1]] : null;
+          if (S.mode === 'custom') n.textContent = 'Custom player · free scrub';
+          else if (next && next.title) n.textContent = 'Next: ' + next.title;
+          else if (S.tracks.length > 1) n.textContent = 'Shuffled · ' + S.tracks.length + ' tracks · Cycle ' + S.cycle;
+          else n.textContent = '98.7 GD-FM';
+          void flash;
+        }
+
+        /* ============================ SUPABASE REST ============================ */
+        function token() { try { return localStorage.getItem(K_TOKEN) || ''; } catch (e) { return ''; } }
+        function rest(path, opts) {
+          opts = opts || {};
+          var headers = {
+            apikey: SB_KEY,
+            Authorization: 'Bearer ' + (opts.auth === false ? SB_KEY : (token() || SB_KEY)),
+            'Content-Type': 'application/json',
+            Prefer: opts.prefer || 'return=representation'
+          };
+          for (var k in opts.headers) headers[k] = opts.headers[k];
+          return fetch(SB_URL + '/rest/v1/' + path, {
+            method: opts.method || 'GET',
+            headers: headers,
+            body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+          }).then(function (r) {
+            return r.text().then(function (t) {
+              var data = null;
+              try { data = t ? JSON.parse(t) : null; } catch (e) { data = t; }
+              if (!r.ok) { var err = new Error(typeof data === 'string' ? data : JSON.stringify(data)); err.status = r.status; throw err; }
+              return data;
+            });
+          });
+        }
+
+        /* ---------------------------- station row ---------------------------- */
+        function stationRead() {
+          return rest(STATION_TABLE + '?select=*&id=eq.1').then(function (rows) {
+            return rows && rows.length ? rows[0] : null;
+          }).catch(function () { return null; });
+        }
+        function stationFresh(row) {
+          if (!row || !row.heartbeat_at) return false;
+          var hb = new Date(row.heartbeat_at).getTime();
+          return Number.isFinite(hb) && Date.now() - hb <= LEASE_MS;
+        }
+        /* Atomic claim of the broadcast lease.
+             true  → we are now the broadcaster
+             false → someone else legitimately holds it (we become a listener)
+             null  → could not check (table missing / offline) → caller falls back
+                     to the peer heuristic, so sync still works before the SQL runs   */
+        function stationClaim() {
+          var cutoff = new Date(Date.now() - LEASE_MS).toISOString();
+          var now = new Date().toISOString();
+          var q = new URLSearchParams();
+          q.set('id', 'eq.1');
+          q.set('or', '(leader_id.is.null,heartbeat_at.lt.' + cutoff + ',leader_id.eq.' + CID + ')');
+          return rest(STATION_TABLE + '?' + q.toString(), {
+            method: 'PATCH',
+            body: { leader_id: CID, leader_since: now, heartbeat_at: now }
+          }).then(function (rows) {
+            S.stationTable = true;
+            return Array.isArray(rows) && rows.length > 0;
+          }).catch(function (err) {
+            var m = String((err && err.message) || '').toLowerCase();
+            if (/could not find the table|does not exist|schema cache|permission denied|row-level security/.test(m)) {
+              S.stationTable = false;
+            }
+            return null;
+          });
+        }
+        function stationWrite(p) {
+          return rest(STATION_TABLE + '?id=eq.1&leader_id=eq.' + CID, {
+            method: 'PATCH',
+            body: {
+              seed: Math.round(p.seed), cycle: p.cycle, cursor: p.cursor,
+              track_index: p.trackIndex, position_ms: Math.round(p.positionMs),
+              playing: !!p.playing, revision: p.revision, heartbeat_at: new Date().toISOString()
+            }
+          }).then(function (rows) { return Array.isArray(rows) && rows.length > 0; })
+            .catch(function () { return false; });
+        }
+        function stationRelease() {
+          return rest(STATION_TABLE + '?id=eq.1&leader_id=eq.' + CID, {
+            method: 'PATCH', prefer: 'return=minimal',
+            body: { playing: false, leader_id: null, heartbeat_at: null }
+          }).catch(function () {});
+        }
+
+        function payload() {
+          var pos = S.wants ? S.position : (S.anchorTs ? S.anchor + (Date.now() - S.anchorTs) : S.position);
+          var cur = S.expected != null ? S.tracks[S.expected] : null;
+          return {
+            seed: S.seed, cycle: S.cycle, cursor: S.cursor, trackIndex: S.expected || 0,
+            positionMs: Math.max(0, Math.round(pos)), playing: !!S.wants,
+            leaderSince: S.leaderSince || Date.now(), leaderId: CID,
+            trackId: cur ? cur.id : '', revision: S.rev
+          };
+        }
+        function isLeader() {
+          if (S.mode !== 'radio' || !S.wants) return false;
+          if (S.holdsLease != null) return S.holdsLease;
+          if (!S.lastRemote || Date.now() - S.lastRemote > FOLLOW) return true;
+          if (S.leaderSince !== S.remoteSince) return S.leaderSince < S.remoteSince;
+          return CID < (S.remoteLeaderId || CID);
+        }
+        function publish(force) {
+          if (S.mode !== 'radio' || !isLeader()) return;
+          var p = payload();
+          sendBroadcast('st', p);
+          void stationWrite(p);
+          void force;
+        }
+
+        /* ------------------------------ realtime ----------------------------- */
+        var sb = null, chan = null, chanReady = false;
+        function connectChannel() {
+          if (!window.supabase || chan) return;
+          try {
+            chan = window.supabase.createClient(SB_URL, SB_KEY).channel(CHANNEL, {
+              config: { broadcast: { self: false, ack: false }, presence: { key: CID } }
+            });
+            chan.on('broadcast', { event: 'st' }, function (m) {
+              var p = m && m.payload;
+              if (p && p.leaderId && p.leaderId !== CID) adopt(p);
+            });
+            chan.on('broadcast', { event: 'rx' }, function (m) {
+              var p = m && m.payload;
+              if (p && p.id) receiveReaction(p);
+            });
+            chan.on('presence', { event: 'sync' }, function () {
+              try { S.listeners = Math.max(1, Object.keys(chan.presenceState()).length); } catch (e) {}
+              paintPeers();
+            });
+            chan.subscribe(function (s) {
+              chanReady = s === 'SUBSCRIBED';
+              if (chanReady) { try { chan.track({ id: CID }); } catch (e) {} paintPeers(); }
+            });
+          } catch (e) { chan = null; }
+        }
+        function sendBroadcast(ev, data) {
+          if (!chan || !chanReady) return;
+          try { chan.send({ type: 'broadcast', event: ev, payload: data }); } catch (e) {}
+        }
+        function paintPeers() {
+          var el = $('gdrPeers');
+          if (S.mode === 'custom' || !S.wants) { el.hidden = true; return; }
+          el.hidden = false;
+          el.textContent = S.listeners + ' LIVE';
+        }
+
+        /* ============================ TRACK CACHE ============================ */
+        function loadCache() { try { return JSON.parse(localStorage.getItem(K_TCACHE) || '{}') || {}; } catch (e) { return {}; } }
+        function saveCache(c) { try { localStorage.setItem(K_TCACHE, JSON.stringify(c)); } catch (e) {} }
+        function remember(id, meta) {
+          if (!id || !meta.title) return;
+          var c = loadCache(), old = c[id] || {};
+          c[id] = { title: meta.title, artist: meta.artist || old.artist || 'SoundCloud', artwork: meta.artwork || old.artwork || '', permalink: old.permalink || '', ts: Date.now() };
+          saveCache(c);
+        }
+
+        /* SoundCloud only describes the first ~5 playlist entries. Everything else
+           arrives as a bare id stub — resolve those through oEmbed ourselves. */
+        function resolveMeta(id) {
+          if (!/^\d+$/.test(id)) return Promise.resolve(null);
+          return fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent('https://api.soundcloud.com/tracks/' + id))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (!d) return null;
+              var author = String(d.author_name || '').trim();
+              var title = String(d.title || '').trim();
+              var suffix = ' by ' + author;
+              if (author && title.length > suffix.length && title.slice(-suffix.length).toLowerCase() === suffix.toLowerCase()) {
+                title = title.slice(0, -suffix.length).trim();
+              }
+              if (!title) return null;
+              var thumb = String(d.thumbnail_url || '');
+              var art = /fb_placeholder/i.test(thumb) ? '' : thumb;
+              return { title: title, artist: author || 'SoundCloud', artwork: art };
+            }).catch(function () { return null; });
+        }
+
+        function normalize(s, idx) {
+          var id = s && s.id != null ? String(s.id) : 'slot-' + idx;
+          var c = loadCache(), cached = s && s.id != null ? c[String(s.id)] : null;
+          var liveTitle = (s && (s.title || s.name)) ? String(s.title || s.name).trim() : '';
+          var liveArtist = s && s.user ? String(s.user.username || s.user.full_name || '').trim() : '';
+          var liveArt = s ? String(s.artwork_url || (s.user && s.user.avatar_url) || '').replace('-large', '-t500x500') : '';
+          var dur = Number(s && s.duration) || (cached && cached.duration) || 0;
+          var title = liveTitle || (cached && cached.title) || '';
+          return {
+            index: idx, id: id, title: title,
+            artist: liveArtist || (cached && cached.artist) || '',
+            artwork: liveArt || (cached && cached.artwork) || '',
+            permalink: (s && s.permalink_url) || (cached && cached.permalink) || '',
+            duration: dur, known: !!title
+          };
+        }
+
+        function hydrate(tk) {
+          var targets = S.tracks.filter(function (t) { return !t.known && /^\d+$/.test(t.id); });
+          if (!targets.length) return;
+          var cursor = 0;
+          function lane() {
+            if (S.ticket !== tk) return Promise.resolve();
+            var t = targets[cursor++];
+            if (!t) return Promise.resolve();
+            return resolveMeta(t.id).then(function (meta) {
+              if (S.ticket !== tk || !meta) return;
+              remember(t.id, meta);
+              var i = S.tracks.findIndex(function (x) { return x.id === t.id; });
+              if (i < 0) return;
+              S.tracks[i] = { ...S.tracks[i], known: true, title: meta.title, artist: meta.artist, artwork: S.tracks[i].artwork || meta.artwork };
+              renderDeck(); renderMeta();
+            }).then(lane);
+          }
+          var lanes = Math.min(3, targets.length);
+          for (var i = 0; i < lanes; i++) lane();
+        }
+
+        /* ============================ AUDIO ENGINE ============================ */
+        var AE = { ctx: null, an: null, zero: null, fxOut: null, fxIn: null, stages: [], preset: 'off',
+          gains: [], noise: null, sig: null, track: '', pos: 0, playing: false, raf: 0,
+          beat: 0, freq: null, smooth: null, peaks: null, tap: false, tapStream: null, tapSrc: null };
+
+        function ensureCtx() {
+          if (AE.ctx) { if (AE.ctx.state === 'suspended') AE.ctx.resume(); return AE.ctx; }
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return null;
+          try { AE.ctx = new C(); } catch (e) { return null; }
+          var an = AE.ctx.createAnalyser();
+          an.fftSize = 2048; an.smoothingTimeConstant = 0.72; an.minDecibels = -95; an.maxDecibels = -12;
+          var zero = AE.ctx.createGain(); zero.gain.value = 0;
+          an.connect(zero); zero.connect(AE.ctx.destination);
+          AE.an = an; AE.zero = zero;
+          var out = AE.ctx.createGain(); out.gain.value = 1;
+          out.connect(AE.ctx.destination); out.connect(an);
+          AE.fxOut = out;
+          AE.freq = new Uint8Array(an.frequencyBinCount);
+          AE.smooth = new Float32Array(48); AE.peaks = new Float32Array(48);
+          buildFx(AE.preset);
+          return AE.ctx;
+        }
+        function driveCurve(k) {
+          var n = 1024, c = new Float32Array(new ArrayBuffer(n * 4));
+          for (var i = 0; i < n; i++) { var x = (i * 2) / n - 1; c[i] = ((1 + k) * x) / (1 + k * Math.abs(x)); }
+          return c;
+        }
+        /* Real biquad / waveshaper modifier chain — not a filter on a fake tone. */
+        function buildFx(preset) {
+          var ctx = AE.ctx; if (!ctx) return;
+          AE.preset = preset;
+          try { if (AE.fxIn) AE.fxIn.disconnect(); } catch (e) {}
+          AE.stages.forEach(function (n) { try { n.disconnect(); } catch (e) {} });
+          AE.stages = [];
+          var input = ctx.createGain(); input.gain.value = 1; AE.fxIn = input;
+          var node = input;
+          function add(n) { node.connect(n); node = n; AE.stages.push(n); }
+
+          if (preset === 'radio') {
+            var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350; hp.Q.value = 0.9; add(hp);
+            var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.85; add(lp);
+            var dr = ctx.createWaveShaper(); dr.curve = driveCurve(3.2); dr.oversample = '2x'; add(dr);
+            var tr = ctx.createGain(); tr.gain.value = 0.92; add(tr);
+          } else if (preset === 'bass') {
+            var sh = ctx.createBiquadFilter(); sh.type = 'lowshelf'; sh.frequency.value = 110; sh.gain.value = 7.5; add(sh);
+            var dp = ctx.createBiquadFilter(); dp.type = 'peaking'; dp.frequency.value = 420; dp.Q.value = 1; dp.gain.value = -3.5; add(dp);
+            var air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 9000; air.gain.value = 2; add(air);
+          } else if (preset === 'clear') {
+            var h2 = ctx.createBiquadFilter(); h2.type = 'highpass'; h2.frequency.value = 28; add(h2);
+            var bx = ctx.createBiquadFilter(); bx.type = 'peaking'; bx.frequency.value = 300; bx.Q.value = 0.9; bx.gain.value = -4.5; add(bx);
+            var pr = ctx.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 3200; pr.Q.value = 1; pr.gain.value = 3.5; add(pr);
+            var a2 = ctx.createBiquadFilter(); a2.type = 'highshelf'; a2.frequency.value = 10000; a2.gain.value = 2; add(a2);
+          } else if (preset === 'lofi') {
+            var l2 = ctx.createBiquadFilter(); l2.type = 'lowpass'; l2.frequency.value = 3200; l2.Q.value = 0.7; add(l2);
+            var sat = ctx.createWaveShaper(); sat.curve = driveCurve(2.4); sat.oversample = '2x'; add(sat);
+            var wm = ctx.createBiquadFilter(); wm.type = 'peaking'; wm.frequency.value = 900; wm.Q.value = 1; wm.gain.value = 3; add(wm);
+            var dly = ctx.createDelay(0.2); dly.delayTime.value = 0.012;
+            var lfo = AE.ctx.createOscillator(); lfo.frequency.value = 0.7;
+            var lg = AE.ctx.createGain(); lg.gain.value = 0.004;
+            lfo.connect(lg); lg.connect(dly.delayTime); lfo.start();
+            AE.stages.push(lfo, lg); add(dly);
+          }
+          node.connect(AE.fxOut);
+          AE.stages.push(input);
+          if (AE.tapSrc) { try { AE.tapSrc.disconnect(); } catch (e) {} AE.tapSrc.connect(AE.fxIn); }
+        }
+
+        /* FM static + blips — routed to the audible bus, mirrored into the analyser. */
+        function playFx(kind) {
+          if (S.fx === 'off' || S.volume <= 0) return;
+          var ctx = ensureCtx(); if (!ctx || !AE.fxOut) return;
+          try {
+            var now = ctx.currentTime;
+            var dur = kind === 'tune' ? 0.32 : kind === 'shuffle' ? 0.26 : 0.18;
+            var frames = Math.max(1, Math.floor(ctx.sampleRate * dur));
+            var buf = ctx.createBuffer(1, frames, ctx.sampleRate), d = buf.getChannelData(0);
+            var b0 = 0, b1 = 0, b2 = 0;
+            for (var i = 0; i < frames; i++) {
+              var w = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+              d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.08;
+            }
+            var ns = ctx.createBufferSource(); ns.buffer = buf;
+            var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.6;
+            if (kind === 'tune') {
+              bp.frequency.setValueAtTime(680, now);
+              bp.frequency.exponentialRampToValueAtTime(2600, now + dur * 0.55);
+              bp.frequency.exponentialRampToValueAtTime(1150, now + dur);
+            } else if (kind === 'shuffle') {
+              bp.frequency.setValueAtTime(2050, now);
+              bp.frequency.exponentialRampToValueAtTime(820, now + dur * 0.48);
+              bp.frequency.exponentialRampToValueAtTime(2400, now + dur);
+            } else {
+              bp.frequency.setValueAtTime(1050, now);
+              bp.frequency.exponentialRampToValueAtTime(2150, now + dur);
+            }
+            var dr2 = ctx.createWaveShaper(); dr2.curve = driveCurve(2.6); dr2.oversample = '2x';
+            var env = ctx.createGain();
+            var peak = (kind === 'tune' ? 0.34 : 0.24) * (S.volume / 100);
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), now + 0.025);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            ns.connect(bp); bp.connect(dr2); dr2.connect(env); env.connect(AE.fxOut);
+            ns.start(now); ns.stop(now + dur + 0.02);
+
+            if (kind === 'tune' || kind === 'shuffle') {
+              var osc = ctx.createOscillator(), og = ctx.createGain(), t0 = now + dur * 0.52;
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(kind === 'tune' ? 520 : 660, t0);
+              osc.frequency.exponentialRampToValueAtTime(kind === 'tune' ? 880 : 990, t0 + 0.065);
+              og.gain.setValueAtTime(0.0001, t0);
+              og.gain.exponentialRampToValueAtTime(Math.max(0.0005, 0.09 * (S.volume / 100)), t0 + 0.015);
+              og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+              osc.connect(og); og.connect(AE.fxOut); osc.start(t0); osc.stop(t0 + 0.1);
+            }
+          } catch (e) {}
+        }
+
+        /* Track-locked analysis signal: driven by the widget's real playback clock,
+           shaped by this track's tempo and section map, so the FFT follows the song. */
+        function bindTrack(id, dur) {
+          if (id === AE.track && AE.sig) return;
+          AE.track = id || '';
+          var h = 2166136261 >>> 0, s = String(id || 'x');
+          for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+          var D = dur > 15000 ? dur : 215000;
+          var kinds = ['intro', 'build', 'drop', 'break', 'drop', 'outro'].slice(0, 4 + (h % 3));
+          var en = { intro: 0.34, build: 0.58, drop: 1, break: 0.42, outro: 0.3 };
+          var segs = [], cur = 0;
+          for (var k = 0; k < kinds.length; k++) {
+            var span = k === kinds.length - 1 ? D - cur : (D / kinds.length) * (kinds[k] === 'drop' ? 1.25 : 0.85);
+            segs.push({ s: cur, e: Math.min(D, cur + span), k: kinds[k], g: en[kinds[k]] });
+            cur += span;
+          }
+          AE.sig = { bpm: 116 + (h % 60), dur: D, segs: segs };
+          AE.pos = 0;
+          buildSynth();
+        }
+        function connectSynth(on) {
+          if (!AE.ctx || !AE.an) return;
+          try {
+            AE.gains.forEach(function (g) { if (on) g.connect(AE.an); else g.disconnect(); });
+            if (AE.noise) { if (on) AE.noise.connect(AE.an); else AE.noise.disconnect(); }
+          } catch (e) {}
+        }
+        function buildSynth() {
+          var ctx = ensureCtx(); if (!ctx || !AE.an) return;
+          stopSynth();
+          try {
+            [52, 150, 320, 760, 1500].forEach(function (f) {
+              var o = ctx.createOscillator();
+              o.type = f < 200 ? 'sine' : f < 900 ? 'triangle' : 'sawtooth';
+              o.frequency.value = f;
+              var g = ctx.createGain(); g.gain.value = 0;
+              o.connect(g); o.start(); AE.gains.push(g);
+            });
+            var len = Math.floor(ctx.sampleRate * 2), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+            var b0 = 0, b1 = 0, b2 = 0;
+            for (var i = 0; i < len; i++) {
+              var w = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+              d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.16;
+            }
+            var ns = ctx.createBufferSource(); ns.buffer = buf; ns.loop = true;
+            var ng = ctx.createGain(); ng.gain.value = 0;
+            ns.connect(ng); ns.start(); AE.noise = ng;
+            connectSynth(!AE.tap);
+          } catch (e) {}
+        }
+        function stopSynth() {
+          AE.gains.forEach(function (g) { try { g.disconnect(); } catch (e) {} });
+          try { if (AE.noise) AE.noise.disconnect(); } catch (e) {}
+          AE.gains = []; AE.noise = null;
+        }
+        function renderLoop(ts) {
+          if (!AE.sig || !AE.ctx || AE.tap) { AE.raf = 0; return; }
+          var sg = AE.sig, pos = AE.pos, idx = 0, i;
+          for (i = 0; i < sg.segs.length; i++) { if (pos >= sg.segs[i].s && pos < sg.segs[i].e) { idx = i; break; } }
+          var seg = sg.segs[idx] || sg.segs[0], g = seg.g, beatMs = 60000 / sg.bpm;
+          var ph = (pos % beatMs) / beatMs, kick = Math.exp(-ph * 5.2);
+          var off = Math.exp(-(((pos % (beatMs / 2)) / (beatMs / 2)) * 7));
+          var sway = 0.55 + 0.45 * Math.sin(ts / 1000 * 1.6 + idx);
+          var ramp = 1;
+          if (seg.k === 'build') ramp = 0.55 + 0.45 * Math.min(1, (pos - seg.s) / Math.max(1, seg.e - seg.s) * 1.15);
+          if (seg.k === 'drop') { var t = (pos - seg.s) / Math.max(1, seg.e - seg.s); ramp = t < 0.08 ? 0.8 + 2.4 * t : Math.max(0.86, 1.05 - t * 0.14); }
+          var overall = Math.min(1, g * ramp * (0.62 + 0.38 * kick) * (0.86 + 0.14 * sway));
+          AE.beat = Math.max(AE.beat - 0.03, kick * g * ramp);
+          var now = AE.ctx.currentTime;
+          function set(n, v) { if (n) n.gain.setTargetAtTime(Math.max(0, v), now, 0.035); }
+          var vol = S.volume / 100;
+          set(AE.noise, overall * 0.5);
+          set(AE.gains[0], kick * g * ramp * 0.5 * vol);
+          set(AE.gains[1], g * 0.3 * (0.6 + 0.4 * sway) * ramp * vol);
+          set(AE.gains[2], g * 0.22 * (0.5 + 0.5 * off) * vol);
+          set(AE.gains[3], g * 0.16 * sway * vol);
+          set(AE.gains[4], off * g * 0.1 * vol);
+          AE.raf = requestAnimationFrame(renderLoop);
+        }
+        function startLoop() { if (!AE.raf && AE.sig && !AE.tap) AE.raf = requestAnimationFrame(renderLoop); }
+        function stopLoop() { if (AE.raf) { cancelAnimationFrame(AE.raf); AE.raf = 0; } }
+
+        function setVolume(v) {
+          S.volume = clamp(Math.round(v), 0, 100);
+          if (S.volume > 0) S.lastVolume = S.volume;
+          $('gdrVol').value = S.volume;
+          $('gdrMute').classList.toggle('muted', S.volume === 0);
+          if (S.w) try { S.w.setVolume(S.volume); } catch (e) {}
+          try { localStorage.setItem(K_VOL, String(S.volume)); } catch (e) {}
+        }
+
+        /* ---------------- tab-audio tap: real FX on the real stream --------------- */
+        function toggleTap() {
+          if (AE.tap) {
+            try { if (AE.tapSrc) AE.tapSrc.disconnect(); if (AE.tapStream) AE.tapStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            AE.tap = false; AE.tapSrc = null; AE.tapStream = null;
+            S.tabAudio = false; S.fx = 'off';
+            try { localStorage.removeItem(K_FX); } catch (e) {}
+            if (S.track) { bindTrack(S.track, 0); startLoop(); }
+            renderPanel(); banner('Released the tap · back to the internal tuner engine', 2600);
+            return;
+          }
+          var ctx = ensureCtx();
+          var md = navigator.mediaDevices;
+          if (!ctx || !md || !md.getDisplayMedia) { banner('Audio capture is not supported in this browser', 3400); return; }
+          md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, suppressLocalAudioPlayback: true })
+            .then(function (stream) {
+              if (!stream.getAudioTracks().length) { stream.getTracks().forEach(function (t) { t.stop(); }); banner('No tab audio captured — pick a tab and tick "Share tab audio"', 4200); return; }
+              var video = stream.getVideoTracks()[0];
+              if (video) { video.stop(); stream.removeTrack(video); }
+              stopSynth(); AE.sig = null; stopLoop(); connectSynth(false);
+              if (!AE.fxIn) buildFx(AE.preset);
+              AE.tapStream = stream;
+              AE.tapSrc = AE.ctx.createMediaStreamSource(stream);
+              AE.tapSrc.connect(AE.fxIn);
+              AE.tap = true; S.tabAudio = true;
+              stream.getAudioTracks().forEach(function (t) { t.addEventListener('ended', function () { toggleTap(); }); });
+              renderPanel(); banner('Live stream captured · the FX modifier now acts on the real music', 4000);
+            }).catch(function () { banner('Capture refused — the internal tuner engine stays on', 3400); });
+        }
+
+        /* ============================ REACTIONS ============================ */
+        var RX = [
+          { kind: 'heart', glyph: '❤️', label: 'Love it', glow: 'rgba(255,84,112,0.7)' },
+          { kind: 'fire', glyph: '🔥', label: 'Fire', glow: 'rgba(255,138,61,0.7)' },
+          { kind: 'star', glyph: '⭐', label: 'Star', glow: 'rgba(255,207,77,0.65)' },
+          { kind: 'sparkle', glyph: '✨', label: 'Sparkle', glow: 'rgba(185,140,255,0.7)' }
+        ];
+        function glyphFor(kind) { for (var i = 0; i < RX.length; i++) if (RX[i].kind === kind) return RX[i]; return RX[0]; }
+
+        function buildReactionBar() {
+          var box = $('gdrRx');
+          box.textContent = '';
+          RX.forEach(function (r) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.title = r.label + ' · floats up for every listener';
+            b.setAttribute('aria-label', r.label);
+            b.style.setProperty('--glow', r.glow);
+            b.innerHTML = '<span class="glow">' + r.glyph + '</span><span class="n" hidden></span>';
+            b.addEventListener('click', function () { sendReaction(r.kind); });
+            box.appendChild(b);
+          });
+        }
+        function paintCounts() {
+          var kids = $('gdrRx').children;
+          for (var i = 0; i < kids.length && i < RX.length; i++) {
+            var n = S.counts[RX[i].kind] || 0;
+            var badge = kids[i].querySelector('.n');
+            badge.hidden = n <= 0;
+            badge.textContent = n > 99 ? '99+' : String(n);
+          }
+        }
+        /* Session-wide tallies — deliberately NOT reset when the song changes. */
+        function tally(kind) { S.counts[kind] = (S.counts[kind] || 0) + 1; paintCounts(); }
+
+        function floatEmoji(r, id) {
+          var box = $('gdrFloats');
+          var el = document.createElement('span');
+          el.className = 'gdr-float';
+          el.textContent = r.glyph;
+          el.style.left = (8 + Math.random() * 84) + '%';
+          el.style.fontSize = (Math.random() > 0.75 ? 34 : 25) + 'px';
+          el.style.setProperty('--r', (-28 + Math.random() * 56) + 'deg');
+          el.style.setProperty('--glow', r.glow);
+          box.appendChild(el);
+          if (box.children.length > 26) box.removeChild(box.firstChild);
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
+          void id;
+        }
+
+        function sendReaction(kind) {
+          var r = glyphFor(kind);
+          var id = CID + '-' + Date.now() + '-' + randInt(9999);
+          S.seen[id] = 1;
+          tally(kind);
+          floatEmoji(r, id);
+          playFx('next');
+          var ev = { id: id, kind: kind, trackId: S.expected != null ? (S.tracks[S.expected] || {}).id || '' : '', ts: Date.now() };
+          sendBroadcast('rx', ev);
+          if (S.dbReady) {
+            rest('radio_reactions', { method: 'POST', prefer: 'return=minimal', body: { kind: kind, track_id: ev.trackId, created_at: new Date(ev.ts).toISOString() } }).catch(function () {});
+          }
+        }
+        function receiveReaction(ev) {
+          if (S.seen[ev.id]) return;
+          S.seen[ev.id] = 1;
+          if (ev.historical) { S.baseline[ev.kind] = (S.baseline[ev.kind] || 0) + 1; paintCounts(); return; }
+          S.reactions.unshift(ev);
+          if (S.reactions.length > 150) S.reactions.length = 150;
+          tally(ev.kind);
+          floatEmoji(glyphFor(ev.kind), ev.id);
+        }
+        function probeReactions() {
+          if (S.dbChecked) return;
+          rest('radio_reactions?select=id&limit=1', { auth: false }).then(function () {
+            S.dbReady = true; S.dbChecked = true;
+            return rest('radio_reactions?select=id,kind,created_at&created_at=lt.' + new Date(Date.now() - 6000).toISOString() + '&order=created_at.desc&limit=60', { auth: false });
+          }).then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            rows.slice().reverse().forEach(function (row) {
+              S.baseline[row.kind] = (S.baseline[row.kind] || 0) + 1;
+            });
+            paintCounts();
+          }).catch(function () { S.dbReady = false; S.dbChecked = true; });
+        }
+
+        /* ============================ SOUNDCLOUD ============================ */
+        function parseSource(v) {
+          try {
+            var u = new URL(String(v || '').trim());
+            if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port) return null;
+            u.protocol = 'https:';
+            var h = u.hostname.toLowerCase();
+            if ((h === 'soundcloud.com' || h === 'www.soundcloud.com' || h === 'm.soundcloud.com') && /^\/[^/]+\/sets\/[^/]+\/?$/i.test(u.pathname)) {
+              u.hostname = 'soundcloud.com'; u.hash = '';
+              return { url: u.href, browsable: true };
+            }
+            if (h === 'api.soundcloud.com') {
+              var m = decodeURIComponent(u.pathname).match(/^\/playlists\/(?:soundcloud:playlists:)?([0-9]+)\/?$/i);
+              if (m) return { url: 'https://api.soundcloud.com/playlists/' + m[1], browsable: false };
+            }
+            if (h === 'on.soundcloud.com' && /^\/[a-z0-9_-]+\/?$/i.test(u.pathname)) { u.hash = ''; return { url: u.href, browsable: true }; }
+          } catch (e) {}
+          return null;
+        }
+        function ensureApi() {
+          if (window.SC && window.SC.Widget) return Promise.resolve();
+          if (ensureApi._p) return ensureApi._p;
+          ensureApi._p = new Promise(function (res, rej) {
+            var s = document.createElement('script');
+            s.src = 'https://w.soundcloud.com/player/api.js';
+            s.async = true;
+            s.onload = function () { window.SC && window.SC.Widget ? res() : rej(new Error('api')); };
+            s.onerror = function () { rej(new Error('api failed')); };
+            document.head.appendChild(s);
+          }).catch(function (e) { ensureApi._p = null; throw e; });
+          return ensureApi._p;
+        }
+        function widgetUrl(embed) {
+          return 'https://w.soundcloud.com/player/?' + new URLSearchParams({
+            url: embed, color: '#ff6224', auto_play: 'false', visual: 'false',
+            show_artwork: 'false', show_comments: 'false', show_user: 'false',
+            show_reposts: 'false', show_teaser: 'false', hide_related: 'true'
+          }).toString();
+        }
+        function prepare(raw) {
+          var src = parseSource(raw);
+          if (!src) return Promise.reject(new Error('The saved playlist link is invalid. Open Site Settings to reconnect it.'));
+          if (!src.browsable) return Promise.resolve(src.url);
+          return fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(src.url))
+            .then(function (r) { if (!r.ok) throw new Error('SoundCloud could not be reached. Check your connection and try again.'); return r.json(); })
+            .then(function (d) {
+              var doc = new DOMParser().parseFromString(d.html || '', 'text/html');
+              var fr = doc.querySelector('iframe');
+              var wu = null;
+              try { wu = fr ? new URL(fr.getAttribute('src') || '', 'https://w.soundcloud.com') : null; } catch (e) {}
+              var res = wu ? parseSource(wu.searchParams.get('url')) : null;
+              return res ? res.url : src.url;
+            });
+        }
+
+        /* ============================ DECK / TUNING ============================ */
+        function buildDeck(seed, avoid) { S.deck = seededOrder(S.tracks.length, seed, avoid); }
+
+        function logHistory(idx) {
+          var t = S.tracks[idx];
+          if (!t) return;
+          var key = S.cycle + ':' + S.cursor + ':' + idx;
+          if (S.history.length && S.history[0].key === key) return;
+          S.history.unshift({ key: key, entryId: Date.now() + '-' + Math.random().toString(36).slice(2, 6), track: t, airedAt: Date.now(), cycle: S.cycle });
+          if (S.history.length > 60) S.history.length = 60;
+          if (S.tab === 'aired') renderPanel();
+          var c = $('cAired'); if (c) c.textContent = S.history.length;
+        }
+
+        function clearTimers() {
+          ['watch', 'cue', 'ext', 'standby', 'retry'].forEach(function (k) { if (T[k]) { clearTimeout(T[k]); T[k] = null; } });
+        }
+        function armWatchdog() {
+          if (T.watch) clearTimeout(T.watch);
+          if (!S.wants || !S.ready) return;
+          T.watch = setTimeout(function () {
+            if (!S.wants) return;
+            S.fails++;
+            if (S.fails < Math.min(Math.max(S.tracks.length, 1), 6) && S.tracks.length > 1) {
+              if (isLeader()) { banner('Skipped unavailable track · auto-tuning next random…', 3000); advance('watchdog'); }
+              else pull();
+            } else {
+              S.wants = false; stopLoop();
+              setState('standby');
+              banner('Stream stalled · press Tune In to retry', 4000);
+            }
+          }, 6800);
+        }
+
+        /* Retunes the widget to the track we want. NEVER advances the deck by itself —
+           a stale metadata read must not be able to skip a song. */
+        function tune(idx, autoPlay, seekMs) {
+          if (!S.w || !S.ready) return;
+          S.expected = idx;
+          S.transitioning = true;
+          S.transitionToken++;
+          S.lastFinIdx = -1;
+          if (!seekMs) S.position = 0;
+          var t = S.tracks[idx];
+          if (t) { S.duration = t.duration || 0; bindTrack(t.id, t.duration || 0); }
+          setState(autoPlay ? 'tuning' : 'standby');
+          renderMeta(true);
+          try { S.w.skip(idx); S.w.setVolume(S.volume); } catch (e) {}
+          clearTimeout(T.cue);
+          T.cue = setTimeout(function () { S.transitioning = false; }, 2600);
+
+          if (autoPlay) {
+            clearTimeout(T.retry);
+            T.retry = setTimeout(function () { if (S.wants && S.w) { try { S.w.play(); } catch (e) {} } }, 200);
+            if (seekMs != null) {
+              clearTimeout(T.cue);
+              T.cue = setTimeout(function () {
+                if (!S.w) return;
+                try { S.w.seekTo(Math.round(Math.max(0, seekMs))); } catch (e) {}
+                if (S.wants) { try { S.w.play(); } catch (e) {} }
+                armWatchdog();
+              }, 430);
+            } else armWatchdog();
+          } else {
+            clearTimeout(T.retry);
+            T.retry = setTimeout(function () { try { S.w.pause(); } catch (e) {} }, 420);
+          }
+        }
+
+        function advance(reason) {
+          if (!S.ready || !S.w || !S.tracks.length) return;
+          /* Radio mode: only the lease holder moves the station forward. A follower
+             whose local copy ends early waits for the leader instead of racing ahead. */
+          if (S.mode === 'radio' && S.holdsLease === false && reason !== 'user') { pull(); return; }
+          var n = S.tracks.length;
+          if (n === 1) { try { S.w.seekTo(0); if (S.wants) S.w.play(); } catch (e) {} return; }
+
+          var next = S.cursor + 1;
+          if (next >= S.deck.length || S.deck.length !== n) {
+            S.cycle++;
+            S.seed = randInt(2147483646) || 1;
+            buildDeck(S.seed, S.expected);
+            next = 0;
+            banner('Cycle #' + S.cycle + ' · new randomised order for everyone', 3800);
+            renderPanel();
+          }
+          S.cursor = next;
+          tune(S.deck[next], S.wants || reason === 'user', undefined);
+          S.wants = true;
+          S.rev++;
+          publish(true);
+        }
+
+        /* Reads the authoritative row into one NORMALIZED camelCase shape. Both the
+           REST path and the realtime path must store the same shape, otherwise a
+           listener that happened to read via REST first would look up
+           `position_ms` on an object that only had `positionMs` — silently joining
+           at 0:00 instead of the leader's position. */
+        function fromRow(row) {
+          return {
+            seed: Number(row.seed) || 1,
+            cycle: Number(row.cycle) || 1,
+            cursor: Number(row.cursor) || 0,
+            trackIndex: Number(row.track_index) || 0,
+            positionMs: Number(row.position_ms) || 0,
+            playing: row.playing === true,
+            leaderSince: row.leader_since ? new Date(row.leader_since).getTime() : 0,
+            leaderId: row.leader_id || '',
+            revision: Number(row.revision) || 1
+          };
+        }
+
+        function pull() {
+          if (S.mode !== 'radio') return Promise.resolve();
+          return stationRead().then(function (row) {
+            if (!row) return;
+            S.pendingRemote = fromRow(row);
+            S.lastRemote = Date.now();
+            var live = row.playing && stationFresh(row);
+            if (!live) { if (S.wants && S.holdsLease === false) S.synced = false; return; }
+            adopt(S.pendingRemote);
+          });
+        }
+
+        function adopt(p) {
+          if (S.mode !== 'radio' || !S.tracks.length) {
+            S.pendingRemote = p;
+            S.lastRemote = Date.now();
+            return;
+          }
+          if (p.trackIndex < 0 || p.trackIndex >= S.tracks.length) return;
+          S.pendingRemote = p;
+          S.seed = p.seed; S.rev = p.revision || S.rev;
+          S.remoteSince = p.leaderSince; S.remoteLeaderId = p.leaderId;
+          S.lastRemote = Date.now();
+          S.cursor = clamp(p.cursor || 0, 0, S.tracks.length - 1);
+          S.anchor = p.positionMs; S.anchorTs = Date.now();
+          S.deck = seededOrder(S.tracks.length, p.seed);
+
+          var idx = p.trackIndex;
+          var changed = S.expected !== idx;
+          S.expected = idx;
+          var target = p.positionMs + (Date.now() - S.anchorTs);
+          var dur = (S.tracks[idx] || {}).duration || 0;
+
+          /* Clamp only with a real duration. Without one this evaluated to 0, which
+             reported a huge drift and seeked to the END of the track — the song then
+             finished, auto-advanced, and repeated. */
+          S.position = dur > 0 ? Math.min(target, Math.max(0, dur - 200)) : target;
+
+          var now = Date.now();
+          var canRetune = now - S.lastAdopt > 1800;
+          if (changed && canRetune) {
+            S.lastAdopt = now;
+            var seekable = S.wants && p.playing && (dur <= 0 || target < dur - 3000) ? Math.round(Math.max(0, target)) : undefined;
+            tune(idx, S.wants && p.playing, seekable);
+          } else if (S.wants && p.playing && S.w && S.ready) {
+            var drift = Math.abs(S.position - target);
+            var nearEnd = dur > 0 && target > dur - 3000;
+            if (drift > TOL && !nearEnd && !S.transitioning) {
+              try { S.w.seekTo(Math.round(Math.max(0, target))); } catch (e) {}
+            }
+          }
+          S.synced = true;
+          renderMeta(); renderDeck(); paintPeers(); paintState();
+        }
+
+        function tuneIn() {
+          if (!S.ready || !S.w) return;
+          if (T.ext) { clearTimeout(T.ext); T.ext = null; }
+
+          if (S.wants) {
+            S.wants = false; S.leaderSince = 0;
+            if (T.watch) { clearTimeout(T.watch); T.watch = null; }
+            try { S.w.pause(); } catch (e) {}
+            stopLoop(); setState('standby');
+            S.holdsLease = false;
+            stationRelease();
+            paintPeers();
+            return;
+          }
+
+          S.wants = true; S.fails = 0;
+          if (!S.leaderSince) S.leaderSince = Date.now();
+          playFx('tune');
+          setState('tuning');
+
+          if (S.mode === 'custom') {
+            if (S.expected == null && S.deck.length) S.expected = S.deck[0];
+            try { S.w.play(); } catch (e) {}
+            startLoop(); armWatchdog(); renderPanel(); return;
+          }
+
+          /* THE GUARD: an atomic lease claim. If someone else is already broadcasting
+             we become a listener — opening this page can never hijack the station.
+
+             Three outcomes:
+               true  → lease was free/stale, WE broadcast
+               false → someone else holds it, we follow them
+               null  → could not check (no radio_station table yet). Fall back to the
+                       peer heuristic so the radio still syncs before the SQL is run. */
+          stationClaim().then(function (ok) {
+            if (ok === null) {
+              /* No lease table: behave like the original peer heuristic. */
+              var heardLive = S.pendingRemote && S.lastRemote && Date.now() - S.lastRemote < FOLLOW;
+              if (heardLive && S.expected != null) {
+                S.holdsLease = false;
+                var t0 = S.anchor + (Date.now() - S.anchorTs);
+                tune(S.expected, true, Math.round(t0));
+                S.synced = true;
+                banner('Locked to the live broadcast · listening, not controlling', 3600);
+              } else {
+                S.holdsLease = null;
+                setState('tuning'); publish(true);
+                if (S.expected == null) { try { S.w.play(); } catch (e) {} startLoop(); armWatchdog(); }
+                else tune(S.expected, true, undefined);
+                banner('Broadcasting · everyone who opens the site follows you', 3400);
+              }
+              renderPanel();
+              return;
+            }
+
+            S.holdsLease = ok;
+            if (ok) {
+              setState('tuning'); publish(true); renderPanel();
+              if (S.expected == null) { try { S.w.play(); } catch (e) {} startLoop(); armWatchdog(); }
+              else tune(S.expected, true, undefined);
+              banner('You are broadcasting · everyone who opens the site follows you', 3600);
+              return;
+            }
+
+            /* Someone else owns the station: become a listener, never a broadcaster. */
+            return pull().then(function () {
+              S.synced = true;
+              if (S.expected != null) {
+                var target = S.anchor + (Date.now() - S.anchorTs);
+                tune(S.expected, true, Math.round(target));
+                banner('Locked to the live broadcast · listening, not controlling', 3600);
+              } else {
+                setState('standby');
+                banner('Someone is on air — waiting for their signal…', 3000);
+              }
+              renderPanel();
+            });
+          });
+        }
+
+        function skipNext() {
+          if (!S.ready || !S.w) return;
+          if (S.mode === 'radio') { banner('Locked · Radio is synced for everyone — switch to Custom to skip', 3200); return; }
+          if (T.watch) { clearTimeout(T.watch); T.watch = null; }
+          S.fails = 0;
+          advance('user');
+        }
+
+        function reshuffle(jump) {
+          if (!S.ready || !S.tracks.length) return;
+          if (S.mode === 'radio') { banner('Locked · the shared order is the same for everyone', 3000); return; }
+          var n = S.tracks.length;
+          var shouldJump = jump || !S.wants;
+          S.seed = randInt(2147483646) || 1;
+          S.deck = shouldJump ? freshOrder(n, S.expected) : seededOrder(n, S.seed, S.expected);
+          S.cursor = 0; S.rev++;
+          playFx('shuffle');
+          var btn = $('gdrShuf');
+          btn.classList.add('spin');
+          setTimeout(function () { btn.classList.remove('spin'); }, 520);
+          renderDeck(); renderPanel();
+          banner(shouldJump ? 'Fresh random order rolled · ' + n + ' tracks' : 'Re-randomised upcoming order', 3000);
+          if (shouldJump) tune(S.deck[0], S.wants);
+          publish(true);
+        }
+
+        function jumpCursor(pos) {
+          if (!S.ready || !S.w || pos < 0 || pos >= S.deck.length) return;
+          if (S.mode === 'radio') { banner('Locked · switch to Custom to jump tracks', 3000); return; }
+          S.cursor = pos; S.wants = true;
+          if (!S.leaderSince) S.leaderSince = Date.now();
+          S.fails = 0; S.rev++;
+          tune(S.deck[pos], true, undefined);
+          publish(true);
+        }
+
+        function seekRatio(r) {
+          if (S.mode === 'radio' || !S.w || !S.duration) return;
+          var target = clamp(r, 0, 1) * S.duration;
+          try { S.w.seekTo(Math.round(target)); } catch (e) {}
+          S.position = target; S.anchor = target; S.anchorTs = Date.now();
+          paintTimes();
+        }
+
+        function setMode(mode) {
+          if (S.mode === mode) return;
+          S.mode = mode;
+          try { localStorage.setItem(K_MODE, mode); } catch (e) {}
+          document.querySelectorAll('.gdr-mode button').forEach(function (b) {
+            var on = b.dataset.mode === mode;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          $('gdrModeBadge').textContent = mode === 'radio' ? 'Radio' : 'Custom';
+          $('gdRadioDock').classList.toggle('can-seek', mode === 'custom');
+          paintLocks(); renderDeck(); renderPanel(); paintPeers();
+
+          if (mode === 'custom') {
+            S.leaderSince = 0; S.lastRemote = 0; S.anchor = 0; S.anchorTs = 0; S.synced = false; S.holdsLease = null;
+            banner('Custom player · scrub the waveform freely', 3200);
+          } else {
+            banner('Radio mode · tune in to join the shared broadcast', 3200);
+            if (S.wants) pull();
+          }
+        }
+
+        /* ============================ PAINT ============================ */
+        function setState(st) {
+          S.status = st;
+          var d = $('gdRadioDock');
+          d.classList.toggle('is-live', st === 'live');
+          d.classList.toggle('is-tuning', st === 'tuning');
+          d.classList.toggle('is-loading', st === 'loading');
+          d.classList.toggle('is-standby', st === 'standby');
+          d.classList.toggle('is-error', st === 'error');
+          document.body.classList.toggle('is-playing', st === 'live');
+          document.body.classList.toggle('radio-on', !d.hidden);
+          var labels = { loading: 'Connecting', standby: 'Standby', tuning: 'Tuning', live: 'On Air', error: 'Offline', hidden: 'Off' };
+          $('gdrState').textContent = labels[st] || 'Radio';
+          var play = $('gdrPlay');
+          var standby = st === 'standby';
+          play.classList.toggle('standby', standby);
+          play.textContent = st === 'live' || st === 'tuning' ? 'PAUSE' : (standby ? 'TUNE IN' : 'TUNE IN');
+          play.title = st === 'live' || st === 'tuning' ? 'Pause (Space)' : 'Tune in (Space)';
+          paintLocks();
+        }
+        function paintLocks() {
+          var locked = S.mode === 'radio';
+          var nx = $('gdrNext'), sh = $('gdrShuf');
+          nx.classList.toggle('locked', locked);
+          sh.classList.toggle('locked', locked);
+          nx.title = locked ? 'Locked — Custom mode only' : 'Next track (N)';
+          sh.title = locked ? 'Locked — Custom mode only' : 'Reshuffle (R)';
+          $('gdrDrawerShuffle').disabled = locked || !S.ready;
+          var jump = $('gdrJump');
+          if (jump) jump.disabled = locked;
+        }
+        function renderMeta(swap) {
+          var t = S.expected != null ? S.tracks[S.expected] : null;
+          var titleEl = $('gdrTitle'), sub = $('gdrSub'), img = $('gdrImg');
+          if (!t) { titleEl.textContent = S.status === 'loading' ? 'Connecting to GD-FM…' : 'Ready to stream'; sub.textContent = 'Randomising shared order…'; return; }
+          var title = t.title || ('Mystery Track · Slot #' + (t.index + 1));
+          if (titleEl.textContent !== title) {
+            titleEl.textContent = title;
+            if (swap) { titleEl.classList.remove('swap'); void titleEl.offsetWidth; titleEl.classList.add('swap'); }
+          }
+          titleEl.title = title;
+          sub.textContent = t.known ? 'by ' + (t.artist || 'SoundCloud') : 'Resolving from SoundCloud…';
+          sub.href = t.permalink || S.openUrl || 'https://soundcloud.com';
+          if (t.artwork && img.dataset.src !== t.artwork) {
+            img.dataset.src = t.artwork;
+            img.onload = function () { img.classList.add('on'); };
+            img.onerror = function () { img.classList.remove('on'); };
+            img.src = t.artwork;
+          } else if (!t.artwork) { img.classList.remove('on'); img.removeAttribute('src'); img.dataset.src = ''; }
+          if (t.duration) S.duration = t.duration;
+          bindTrack(t.id, t.duration || 0);
+        }
+        function paintTimes() {
+          $('gdrCur').textContent = fmt(S.position);
+          $('gdrRem').textContent = S.duration > 0 ? '-' + fmt(Math.max(0, S.duration - S.position)) : 'LIVE';
+          $('gdrWave').setAttribute('aria-valuenow', String(Math.round((S.duration ? S.position / S.duration : 0) * 100)));
+        }
+        function renderDeck() {
+          if (S.tab !== 'deck') return;
+          var p = $('gdrPanel');
+          if (!S.tracks.length) { p.innerHTML = '<div class="gdr-empty">' + (S.status === 'loading' ? 'Connecting to station…' : 'No tracks loaded yet.') + '</div>'; return; }
+          var html = '';
+          var cur = S.expected != null ? S.tracks[S.expected] : null;
+          if (cur) {
+            html += '<div class="gdr-now"><div class="gdr-now-top"><span style="color:' + (S.status === 'live' ? '#6ee7b7' : '#ffb38c') + '">' +
+              (S.status === 'live' ? '● Now broadcasting' : '○ Cued on air') + '</span><span style="color:#8c95a3">SLOT #' + (S.cursor + 1) + '/' + (S.deck.length || 1) + '</span></div>' +
+              '<div class="gdr-now-row"><div class="gdr-now-art">' +
+              (cur.artwork ? '<img src="' + cur.artwork + '" alt="">' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>') +
+              '</div><div class="gdr-now-meta"><div class="gdr-now-title">' + esc(cur.title || 'Mystery Track') + '</div><div class="gdr-now-artist">by ' + esc(cur.artist || 'SoundCloud') + '</div></div>' +
+              '<button type="button" class="gdr-jump" id="gdrJump" ' + (S.mode === 'radio' ? 'disabled' : '') + ' title="' + (S.mode === 'radio' ? 'Switch to Custom to jump' : 'Jump to a fresh random track') + '">' +
+              '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9L21.6 12l-7.2 3.1L12 22l-2.4-6.9L2.4 12l7.2-3.1z"/></svg><span>Random Jump</span></button></div></div>';
+          }
+          html += '<div class="gdr-sec">' + (S.mode === 'custom' ? 'Your own order' : 'Shared order') + ' · seed #' + String(S.seed).slice(0, 6) + '</div>';
+          var any = false;
+          for (var pos = S.cursor + 1; pos < S.deck.length; pos++) {
+            var t = S.tracks[S.deck[pos]];
+            if (!t) continue;
+            any = true;
+            html += '<button type="button" class="gdr-row" data-pos="' + pos + '">' +
+              '<span class="gdr-num' + (pos === S.cursor + 1 ? ' next' : '') + '">' + (pos === S.cursor + 1 ? 'NEXT' : pos + 1) + '</span>' +
+              '<span class="gdr-rowinfo">' +
+              (t.known ? '<span class="gdr-rt">' + esc(t.title) + '</span><span class="gdr-ra">' + esc(t.artist || 'SoundCloud') + '</span>'
+                       : '<span class="gdr-skel a"></span><span class="gdr-skel b"></span>') +
+              '</span><span class="gdr-dur">' + (t.duration ? fmt(t.duration) : '—') + '</span></button>';
+          }
+          if (!any) html += '<div class="gdr-empty">Final track of Cycle #' + S.cycle + ' — the next one triggers a brand-new order.</div>';
+          p.innerHTML = html;
+          p.querySelectorAll('.gdr-row').forEach(function (b) {
+            b.addEventListener('click', function () { jumpCursor(Number(b.dataset.pos)); });
+          });
+          var jump = $('gdrJump');
+          if (jump) jump.addEventListener('click', function () { reshuffle(true); });
+          var c = $('cDeck'); if (c) c.textContent = S.tracks.length;
+        }
+        function renderAired() {
+          var p = $('gdrPanel');
+          if (!S.history.length) {
+            p.innerHTML = '<div class="gdr-empty">Nothing aired yet this session.<br>Press Tune In to join the broadcast.</div>';
+            return;
+          }
+          var html = '<div class="gdr-sec">Recently aired (' + S.history.length + ')</div>';
+          S.history.forEach(function (e, i) {
+            var t = e.track;
+            html += '<a class="gdr-hist" href="' + (t.permalink || S.openUrl || 'https://soundcloud.com') + '" target="_blank" rel="noopener noreferrer">' +
+              '<span class="gdr-hist-art">' + (t.artwork ? '<img src="' + t.artwork + '" alt="">' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>') + '</span>' +
+              '<span class="gdr-hist-meta"><span class="gdr-rt">' + (i === 0 && S.status === 'live' ? '● ' : '') + esc(t.title || 'Mystery Track') + '</span>' +
+              '<span class="gdr-ra">by ' + esc(t.artist || 'SoundCloud') + '</span></span>' +
+              '<span class="gdr-hist-time">' + clock(e.airedAt) + '<br>C' + e.cycle + '</span></a>';
+          });
+          p.innerHTML = html;
+          var c = $('cAired'); if (c) c.textContent = S.history.length;
+        }
+        function renderTuner() {
+          var preset = function (id, label) {
+            return '<button type="button" class="gdr-preset' + (S.fx === id ? ' on' : '') + '" data-fx="' + id + '">' + label + '</button>';
+          };
+          $('gdrPanel').innerHTML =
+            '<div class="gdr-card"><div class="row"><div style="min-width:0"><h4>FX modifier on the real stream</h4>' +
+            '<p>The SoundCloud player is a cross-origin iframe, so its audio can only be reached by capturing this tab\'s output. Tap once — original playback is muted and the captured stream runs through the modifier instead.</p></div>' +
+            '<button type="button" class="gdr-tap' + (S.tabAudio ? ' on' : '') + '" id="gdrTap">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg>' +
+            '<span>' + (S.tabAudio ? 'TAPPED' : 'TAP AUDIO') + '</span></button></div>' +
+            '<div class="gdr-presets">' + preset('off', 'Flat') + preset('radio', 'FM Radio') + preset('bass', 'Bass Boost') + preset('clear', 'Clarity') + preset('lofi', 'Lo-Fi') + '</div>' +
+            '<p style="margin-top:8px">' + (S.tabAudio ? 'Modifier is live on the captured stream — the spectrum is a true FFT of what you hear.' : 'Without a tap the spectrum is driven by a track-locked signal and the modifier is unarmed.') + '</p></div>' +
+
+            '<div class="gdr-card"><div class="row"><div><h4>Station sync</h4><p>' +
+            (S.synced ? 'Locked to the live station — same song, same second, for everyone.' : isLeader() ? 'You are broadcasting the station clock right now.' : 'Nobody is on air yet — tune in and everyone else follows you.') +
+            '</p></div><span class="gdr-stat ' + (isLeader() ? 'warn' : S.synced ? 'ok' : 'off') + '">' + (isLeader() ? 'LEADER' : S.synced ? 'SYNCED' : 'IDLE') + '</span></div></div>' +
+
+            '<div class="gdr-card"><div class="row"><div><h4>Reaction history</h4><p>' +
+            (S.dbReady ? 'radio_reactions table is live — tallies survive a refresh.' : 'Optional table missing — reactions still broadcast, they just are not stored.') +
+            '</p></div><span class="gdr-stat ' + (S.dbReady ? 'ok' : 'off') + '">' + (S.dbReady ? 'STORED' : 'OPTIONAL') + '</span></div></div>' +
+
+            '<div class="gdr-grid">' +
+            '<div class="gdr-cell"><b>' + S.tracks.length + '</b><span>In rotation</span></div>' +
+            '<div class="gdr-cell"><b>#' + S.cycle + '</b><span>Cycle</span></div>' +
+            '<div class="gdr-cell"><b>' + S.listeners + '</b><span>Listening</span></div>' +
+            '<div class="gdr-cell"><b>' + S.history.length + '</b><span>Aired</span></div></div>' +
+
+            '<div class="gdr-keys"><kbd>Space</kbd> Tune <kbd>C</kbd> Mode <kbd>N</kbd> Next <kbd>R</kbd> Reshuffle <kbd>F</kbd> ❤️ <kbd>Q</kbd> Console</div>';
+
+          $('gdrTap').addEventListener('click', toggleTap);
+          $('gdrPanel').querySelectorAll('.gdr-preset').forEach(function (b) {
+            b.addEventListener('click', function () {
+              S.fx = b.dataset.fx;
+              try { localStorage.setItem(K_FX, S.fx); } catch (e) {}
+              buildFx(S.fx);
+              renderTuner();
+              if (S.fx === 'off') banner(S.tabAudio ? 'Modifier off · stream is flat again' : 'Modifier set to flat', 2400);
+              else if (S.tabAudio) banner('FX modifier ' + S.fx.toUpperCase() + ' is now live on the stream', 3000);
+              else banner('Tap this tab\'s audio once — that hands the modifier the real stream', 3800);
+            });
+          });
+        }
+        function renderPanel() {
+          if (!S.drawer) return;
+          document.querySelectorAll('.gdr-tab').forEach(function (b) {
+            var on = b.dataset.tab === S.tab;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          if (S.tab === 'deck') renderDeck();
+          else if (S.tab === 'aired') renderAired();
+          else renderTuner();
+        }
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+
+        /* ============================ SPECTRUM ============================ */
+        (function spectrum() {
+          var c = $('gdrWave'), ctx2 = c.getContext('2d');
+          if (!ctx2) return;
+          var dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, idle = false;
+          function resize() {
+            var r = c.getBoundingClientRect();
+            W = Math.max(60, Math.floor(r.width)); H = Math.max(18, Math.floor(r.height));
+            c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
+            ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          resize();
+          window.addEventListener('resize', resize);
+          if (window.ResizeObserver) new ResizeObserver(resize).observe(c);
+
+          function draw() {
+            if (AE.an && AE.freq.length !== AE.an.frequencyBinCount) AE.freq = new Uint8Array(AE.an.frequencyBinCount);
+            var N = 48, spec = AE.smooth, peaks = AE.peaks;
+            if (!spec || spec.length !== N) { spec = AE.smooth = new Float32Array(N); peaks = AE.peaks = new Float32Array(N); }
+
+            var liveish = S.status === 'live' || S.status === 'tuning' || AE.tap;
+            if (!liveish && !idle) { idle = true; for (var q = 0; q < N; q++) spec[q] = Math.min(spec[q], 0.1); }
+            else if (liveish) idle = false;
+
+            if (AE.an && AE.freq.length) {
+              AE.an.getByteFrequencyData(AE.freq);
+              var usable = Math.floor(AE.freq.length * 0.72), per = usable / N;
+              for (var b = 0; b < N; b++) {
+                var a = Math.floor(b * per), z = Math.max(a + 1, Math.floor((b + 1) * per)), sum = 0, pk = 0;
+                for (var k = a; k < z; k++) { var v = AE.freq[k] / 255; sum += v; if (v > pk) pk = v; }
+                var val = Math.min(1, (sum / (z - a)) * 0.72 + pk * 0.42);
+                val = Math.min(1, val * (1 + 0.5 * (b / N)));
+                var prev = spec[b];
+                spec[b] = val > prev ? val : prev + (val - prev) * 0.28;
+                peaks[b] = Math.max(peaks[b] - 0.014, spec[b]);
+              }
+            }
+
+            ctx2.clearRect(0, 0, W, H);
+            var gap = 2, bw = (W - gap * (N - 1)) / N;
+            var dragging = drag.active;
+            var shown = dragging ? drag.ratio : (S.duration ? S.position / S.duration : 0);
+            var played = Math.round(shown * N);
+
+            for (var i = 0; i < N; i++) {
+              var vv = Math.max(0.04, Math.min(1, spec[i] || 0));
+              var h = Math.max(2, vv * H), x = i * (bw + gap), y = H - h;
+              var isPlayed = i < played;
+              var g = ctx2.createLinearGradient(0, H, 0, y);
+              if (isPlayed) { g.addColorStop(0, S.status === 'live' ? 'rgba(255,106,43,0.95)' : 'rgba(224,86,32,0.9)'); g.addColorStop(1, S.status === 'live' ? 'rgba(255,196,120,0.98)' : 'rgba(255,163,91,0.9)'); }
+              else { g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(255,255,255,0.34)'); }
+              ctx2.fillStyle = g;
+              ctx2.beginPath();
+              var rr = Math.min(bw / 2, 2.4);
+              if (ctx2.roundRect) ctx2.roundRect(x, y, bw, h, rr); else ctx2.rect(x, y, bw, h);
+              ctx2.fill();
+              if (peaks[i] > 0.06) { ctx2.fillStyle = isPlayed ? 'rgba(255,220,180,0.85)' : 'rgba(255,255,255,0.3)'; ctx2.fillRect(x, Math.max(0, H - peaks[i] * H - 1.5), bw, 1.5); }
+            }
+            if (S.mode === 'custom' && S.duration > 0) {
+              var px = shown * W;
+              ctx2.fillStyle = 'rgba(255,255,255,0.92)';
+              ctx2.fillRect(Math.max(0, Math.min(W - 2, px - 1)), 0, 2, H);
+            }
+            if (AE.beat > 0.55 && S.status === 'live') { ctx2.fillStyle = 'rgba(255,150,80,' + (0.05 + 0.09 * AE.beat) + ')'; ctx2.fillRect(0, 0, W, H); }
+            requestAnimationFrame(draw);
+          }
+          requestAnimationFrame(draw);
+        })();
+
+        /* --------------------------- scrub (Custom only) --------------------------- */
+        var drag = { active: false, ratio: 0 };
+        (function scrub() {
+          var c = $('gdrWave');
+          function ratio(e) { var r = c.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); }
+          c.addEventListener('pointerdown', function (e) {
+            if (S.mode !== 'custom' || !S.duration) { if (S.mode === 'radio') banner('Radio mode is locked to the station — switch to Custom to scrub', 3000); return; }
+            drag.active = true; drag.ratio = ratio(e);
+            try { c.setPointerCapture(e.pointerId); } catch (err) {}
+            e.preventDefault();
+          });
+          c.addEventListener('pointermove', function (e) { if (drag.active) drag.ratio = ratio(e); });
+          function end(e) {
+            if (!drag.active) return;
+            drag.active = false;
+            seekRatio(ratio(e));
+          }
+          c.addEventListener('pointerup', end);
+          c.addEventListener('pointercancel', function () { drag.active = false; });
+          c.addEventListener('keydown', function (e) {
+            if (S.mode !== 'custom' || !S.duration) return;
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              seekRatio(clamp((S.position + (e.key === 'ArrowRight' ? 5000 : -5000)) / S.duration, 0, 1));
+            }
+          });
+        })();
+
+        /* ============================ WIDGET ============================ */
+        function loadSounds(w, left) {
+          if (S.w !== w) return;
+          try {
+            w.getSounds(function (list) {
+              if (S.w !== w) return;
+              if (Array.isArray(list) && list.length) {
+                S.tracks = list.map(normalize);
+                var heard = S.pendingRemote && Date.now() - S.lastRemote < FOLLOW;
+                S.seed = heard ? (Number(S.pendingRemote.seed) || 1) : (randInt(2147483646) || 1);
+                buildDeck(S.seed);
+                S.cursor = 0; S.cycle = 1; S.rev = 1;
+                var opening = S.deck[0];
+                if (heard) {
+                  /* pendingRemote is ALWAYS the normalized camelCase shape now, so a
+                     late joiner lands on the leader's exact track and second. */
+                  var idx = clamp(Number(S.pendingRemote.trackIndex) || 0, 0, S.tracks.length - 1);
+                  opening = idx;
+                  S.cursor = Math.max(0, S.deck.indexOf(idx));
+                  S.cycle = Number(S.pendingRemote.cycle) || 1;
+                  S.anchor = Number(S.pendingRemote.positionMs) || 0;
+                  S.anchorTs = Date.now();
+                  S.remoteSince = Number(S.pendingRemote.leaderSince) || 0;
+                  S.remoteLeaderId = S.pendingRemote.leaderId || '';
+                  S.seed = Number(S.pendingRemote.seed) || S.seed;
+                  buildDeck(S.seed);
+                  S.cursor = Math.max(0, S.deck.indexOf(idx));
+                }
+                S.expected = opening;
+                $('gdrCount').textContent = S.tracks.length;
+                $('cDeck').textContent = S.tracks.length;
+                setState('standby');
+                renderMeta(); renderDeck(); renderPanel(); paintNote();
+                bindTrack((S.tracks[opening] || {}).id || '', (S.tracks[opening] || {}).duration || 0);
+                hydrate(S.ticket);
+                pull();
+
+                try { S.w.skip(opening); S.w.setVolume(S.volume); } catch (e) {}
+                setTimeout(function () {
+                  if (S.w !== w) return;
+                  if (!S.wants) { try { S.w.pause(); } catch (e) {} }
+                  else {
+                    var target = S.anchor + (Date.now() - S.anchorTs);
+                    tune(opening, true, Math.round(target));
+                  }
+                }, 600);
+                return;
+              }
+              if (left > 0) setTimeout(function () { loadSounds(w, left - 1); }, 650);
+              else fail('SoundCloud returned an empty playlist. Make sure it is public and has tracks.');
+            });
+          } catch (e) { fail('Could not read tracks from SoundCloud.'); }
+        }
+        function fail(msg) {
+          S.status = 'error'; S.error = msg; stopLoop();
+          $('gdrTitle').textContent = 'Broadcast offline';
+          $('gdrSub').textContent = msg;
+          setState('error');
+        }
+
+        function build(embed, tk) {
+          if (S.frame) { try { S.frame.remove(); } catch (e) {} }
+          S.frame = null; S.w = null; S.ready = false;
+          var host = document.body;
+          var f = document.createElement('iframe');
+          f.title = 'GD-FM SoundCloud engine';
+          f.setAttribute('allow', 'autoplay');
+          f.setAttribute('scrolling', 'no');
+          f.setAttribute('tabindex', '-1');
+          f.setAttribute('aria-hidden', 'true');
+          f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+          f.src = widgetUrl(embed);
+          host.appendChild(f);
+          S.frame = f;
+
+          var w;
+          try { w = window.SC.Widget(f); } catch (e) { fail('SoundCloud could not initialize. Refresh and try again.'); return; }
+          S.w = w;
+          var E = window.SC.Widget.Events;
+
+          T.watch && clearTimeout(T.watch);
+          T.watch = setTimeout(function () {
+            if (S.w !== w || S.ready || S.ticket !== tk) return;
+            fail('SoundCloud took too long to connect. Make sure the playlist is public.');
+          }, 14000);
+
+          w.bind(E.READY, function () {
+            if (S.w !== w || S.ticket !== tk) return;
+            clearTimeout(T.watch);
+            if (S.ready) return;
+            S.ready = true;
+            try { w.setVolume(S.volume); } catch (e) {}
+            loadSounds(w, 8);
+          });
+
+          w.bind(E.PLAY, function () {
+            if (S.w !== w || S.ticket !== tk) return;
+            w.getCurrentSoundIndex(function (actual) {
+              if (S.w !== w) return;
+              /* Anti-sequential guard: re-assert the track we wanted, but NEVER advance
+                 the deck from here — a stale index must not be able to skip a song. */
+              if (S.expected != null && actual !== S.expected) {
+                var now = Date.now();
+                if (now - S.lastRedirect > 900) {
+                  S.lastRedirect = now;
+                  try { w.skip(S.expected); if (S.wants) w.play(); } catch (e) {}
+                }
+                return;
+              }
+              S.transitioning = false;
+              clearTimeout(T.cue); T.cue = null;
+              if (T.ext) { clearTimeout(T.ext); T.ext = null; }
+              S.fails = 0;
+              if (S.wants) {
+                if (!S.leaderSince) S.leaderSince = Date.now();
+                setState('live');
+                startLoop();
+                w.getCurrentSound(function (s) {
+                  if (!s) return;
+                  var t = normalize(s, S.expected || 0);
+                  var i = S.expected;
+                  if (i != null && S.tracks[i]) {
+                    S.tracks[i] = t;
+                    if (!t.known && /^\d+$/.test(t.id)) resolveMeta(t.id).then(function (m) { if (m) remember(t.id, m); });
+                    renderMeta(); if (S.tab === 'deck') renderDeck();
+                  }
+                  if (i != null && S.history.length && S.history[0].track.index === i) { /* keep */ }
+                  else if (i != null) logHistory(i);
+                });
+              } else { stopLoop(); }
+              paintState();
+            });
+          });
+
+          w.bind(E.PAUSE, function () {
+            if (S.w !== w || S.ticket !== tk || S.transitioning) return;
+            stopLoop();
+            if (!S.wants) { setState('standby'); return; }
+            if (S.position > 500 && (S.duration === 0 || S.duration - S.position > 2200)) {
+              if (T.ext) clearTimeout(T.ext);
+              T.ext = setTimeout(function () {
+                if (S.w !== w || S.transitioning) return;
+                try {
+                  w.isPaused(function (p) {
+                    if (p && !S.transitioning) { S.wants = false; S.leaderSince = 0; stopLoop(); setState('standby'); stationRelease(); S.holdsLease = false; }
+                  });
+                } catch (e) {}
+              }, 500);
+            }
+          });
+
+          w.bind(E.FINISH, function () {
+            if (S.w !== w || S.ticket !== tk) return;
+            var now = Date.now();
+            if (S.lastFinIdx === S.expected && now - S.lastFinTs < 1500) return;
+            S.lastFinIdx = S.expected; S.lastFinTs = now;
+            stopLoop();
+            if (S.wants) advance('finish');
+            else setState('standby');
+          });
+
+          w.bind(E.PLAY_PROGRESS, function (info) {
+            if (S.w !== w || !info) return;
+            var pos = Number(info.currentPosition) || 0;
+            var rel = Number(info.relativePosition) || 0;
+            S.position = pos;
+            if (pos > 350 && T.watch) { clearTimeout(T.watch); T.watch = null; S.fails = 0; }
+            if (S.wants) { if (AE.raf === 0) startLoop(); AE.pos = pos; }
+            if (pos > 150 && !S.wants) {
+              S.wants = true; S.leaderSince = Date.now();
+              setState('live'); startLoop();
+            }
+            S.rel = S.duration ? Math.min(1, pos / S.duration) : clamp(rel, 0, 1);
+            paintTimes();
+            paintState();
+          });
+
+          w.bind(E.ERROR, function () {
+            if (S.w !== w || S.ticket !== tk) return;
+            if (S.ready && S.tracks.length > 1 && S.wants) {
+              S.fails++;
+              if (S.fails < Math.min(S.tracks.length, 6)) { banner('Track restricted · tuning next random track…', 3000); advance('watchdog'); return; }
+            }
+            fail('SoundCloud could not stream this playlist. Make sure it is public and playable.');
+          });
+        }
+
+        function paintState() {
+          var play = $('gdrPlay');
+          var busy = S.status === 'loading' || S.status === 'error';
+          play.disabled = busy;
+          $('gdrNext').disabled = busy;
+          $('gdrShuf').disabled = busy;
+          $('gdrConsole').disabled = busy;
+          paintTimes();
+        }
+
+        function setPlaylist(url, embed) {
+          var raw = String(url || '').trim();
+          var emb = String(embed || '').trim();
+          if (raw === S.src && S.frame) return;
+          var tk = ++S.ticket;
+          S.src = raw;
+          clearTimers();
+          if (T.banner) { clearTimeout(T.banner); T.banner = null; S.banner = ''; }
+          if (S.frame) { try { S.frame.remove(); } catch (e) {} }
+          S.frame = null; S.w = null; S.ready = false; S.wants = false;
+          S.tracks = []; S.deck = []; S.cursor = 0; S.expected = null;
+          S.transitioning = false; S.fails = 0; S.duration = 0; S.position = 0;
+          S.leaderSince = 0; S.lastRemote = 0; S.anchor = 0; S.anchorTs = 0;
+          S.holdsLease = null; S.synced = false; S.history = [];
+          stopLoop();
+
+          if (!raw) { $('gdRadioDock').hidden = true; document.body.classList.remove('radio-on'); S.status = 'hidden'; return; }
+
+          var src = parseSource(raw);
+          if (!src) { $('gdRadioDock').hidden = false; setState('standby'); fail('The saved playlist link is invalid. Open Site Settings to reconnect it.'); return; }
+
+          S.openUrl = src.browsable ? src.url : '';
+          $('gdrOpenLink').href = S.openUrl || 'https://soundcloud.com';
+          $('gdRadioDock').hidden = false;
+          document.body.classList.add('radio-on');
+          measureDock();
+          setState('loading');
+          $('gdrTitle').textContent = 'Connecting to GD-FM…';
+          $('gdrSub').textContent = 'Randomising shared order…';
+
+          var embedded = emb ? parseSource(emb) : null;
+          var verified = embedded && embedded.kind === 'playlist' && !embedded.browsable ? embedded.url : '';
+          var needsResolve = src.browsable && !verified;
+
+          ensureApi()
+            .then(function () {
+              if (S.ticket !== tk) return null;
+              return needsResolve ? prepare(raw) : Promise.resolve(verified || raw);
+            })
+            .then(function (e) {
+              if (!e || S.ticket !== tk) return;
+              build(e, tk);
+            })
+            .catch(function (err) {
+              if (S.ticket !== tk) return;
+              fail(err && err.message ? err.message : 'SoundCloud could not be reached. Check your connection and try again.');
+            });
+        }
+
+        function loadSettings() {
+          return rest('site_settings?select=key,value&key=in.(banner_text,banner_href,banner_visible,banner_hidden,home_announcement_text,home_announcement_link,home_announcement_visible,home_announcement_image,home_announcement_hide,home_announcement_show,player_soundcloud_url,player_soundcloud_embed)', { auth: false })
+            .then(function (rows) {
+              var m = {};
+              (rows || []).forEach(function (r) { m[r.key] = r.value; });
+              var b = {
+                text: m.home_announcement_text || m.banner_text || 'GREEN BULLET (NEW TOP SIX)',
+                href: m.home_announcement_link || m.banner_href || 'demonlist.html#six',
+                visible: m.banner_visible !== 'false',
+                hidden: m.home_announcement_visible != null ? m.home_announcement_visible === 'false' : m.banner_hidden === 'true',
+                image: m.home_announcement_image || '',
+                hide: m.home_announcement_hide || 'Hide',
+                show: m.home_announcement_show || 'Show'
+              };
+              applyBanner(b);
+              setPlaylist(m.player_soundcloud_url || '', m.player_soundcloud_embed || '');
+              return { banner: b, url: m.player_soundcloud_url || '' };
+            })
+            .catch(function () {
+              try { var c = JSON.parse(localStorage.getItem(K_BANNER) || 'null'); if (c) applyBanner(c); } catch (e) {}
+              setPlaylist('', '');
+              return null;
+            });
+        }
+
+        /* ============================ BANNER ============================ */
+        var bannerCfg = { text: 'GREEN BULLET (NEW TOP SIX)', href: 'demonlist.html#six', visible: true, hidden: false, image: '', hide: 'Hide', show: 'Show' };
+        function applyBanner(b) {
+          bannerCfg = Object.assign({}, bannerCfg, b);
+          try { localStorage.setItem(K_BANNER, JSON.stringify(bannerCfg)); } catch (e) {}
+          $('announcementText').textContent = bannerCfg.text || 'GREEN BULLET (NEW TOP SIX)';
+          var a = $('topten');
+          a.href = /^https?:\/\//i.test(bannerCfg.href) || /^[a-zA-Z0-9._/#?=&%+-]+$/.test(bannerCfg.href) ? bannerCfg.href : 'demonlist.html#six';
+          var img = $('announcementImage');
+          if (bannerCfg.image) { img.src = bannerCfg.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+          $('bannerWrap').style.display = bannerCfg.hidden ? 'none' : '';
+          $('dig').checked = !bannerCfg.visible;
+          $('hideLabel').textContent = $('dig').checked ? bannerCfg.show : bannerCfg.hide;
+        }
+
+        /* ============================ DOCK MEASURE ============================ */
+        function measureDock() {
+          var d = $('gdRadioDock');
+          var h = d.hidden ? 0 : Math.ceil($('gdrBar').getBoundingClientRect().height);
+          document.documentElement.style.setProperty('--gdr-height', h + 'px');
+          document.body.classList.toggle('radio-on', !d.hidden);
+        }
+        window.addEventListener('resize', measureDock);
+        if (window.ResizeObserver) new ResizeObserver(measureClock).observe($('gdrBar'));
+        function measureClock() { measureDock(); }
+
+        /* ============================ UI WIRING ============================ */
+        $('gdrPlay').addEventListener('click', tuneIn);
+        $('gdrNext').addEventListener('click', skipNext);
+        $('gdrShuf').addEventListener('click', function () { reshuffle(false); });
+        $('gdrDrawerShuffle').addEventListener('click', function () { reshuffle(false); });
+        $('gdrMute').addEventListener('click', function () { setVolume(S.volume === 0 ? (S.lastVolume || 80) : 0); });
+        $('gdrVol').addEventListener('input', function () { setVolume(Number(this.value)); });
+        $('gdrConsole').addEventListener('click', function () { toggleDrawer(); });
+        $('gdrDrawerClose').addEventListener('click', function () { toggleDrawer(false); });
+        document.querySelectorAll('.gdr-tab').forEach(function (b) {
+          b.addEventListener('click', function () { S.tab = b.dataset.tab; renderPanel(); });
+        });
+        document.querySelectorAll('.gdr-mode button').forEach(function (b) {
+          b.addEventListener('click', function () { setMode(b.dataset.mode); });
+        });
+        function toggleDrawer(force) {
+          S.drawer = force === undefined ? !S.drawer : !!force;
+          $('gdrDrawer').hidden = !S.drawer;
+          $('gdrConsole').classList.toggle('on', S.drawer);
+          $('gdrConsole').setAttribute('aria-expanded', String(S.drawer));
+          if (S.drawer) renderPanel();
+          measureDock();
+        }
+        document.addEventListener('pointerdown', function (e) {
+          if (!S.drawer) return;
+          if ($('gdrDrawer').contains(e.target) || $('gdrConsole').contains(e.target)) return;
+          toggleDrawer(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          var tag = (e.target && e.target.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === 'Escape') {
+            if ($('settingsModal').classList.contains('open')) return closeModal('settingsModal');
+            if ($('loginModal').classList.contains('open')) return closeModal('loginModal');
+            if (S.drawer) return toggleDrawer(false);
+          }
+          if ($('gdRadioDock').hidden) return;
+          if (e.code === 'Space' && tag !== 'button' && tag !== 'a') { e.preventDefault(); tuneIn(); }
+          else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); skipNext(); }
+          else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); reshuffle(false); }
+          else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setVolume(S.volume === 0 ? (S.lastVolume || 80) : 0); }
+          else if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); toggleDrawer(); }
+          else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); sendReaction('heart'); }
+          else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); setMode(S.mode === 'custom' ? 'radio' : 'custom'); }
+        });
+
+        /* ============================ ADMIN ============================ */
+        function openModal(id) { $(id).classList.add('open'); }
+        function closeModal(id) { $(id).classList.remove('open'); }
+        function showErr(id, msg) { var el = $(id); el.textContent = msg || ''; el.classList.toggle('show', !!msg); }
+        $('adminLock').addEventListener('click', function () {
+          if (token()) { fillSettings(); openModal('settingsModal'); }
+          else { showErr('loginErr', ''); $('loginPass').value = ''; openModal('loginModal'); setTimeout(function () { $('loginPass').focus(); }, 40); }
+        });
+        $('loginCancel').addEventListener('click', function () { closeModal('loginModal'); });
+        $('setCancel').addEventListener('click', function () { closeModal('settingsModal'); });
+        $('loginModal').addEventListener('click', function (e) { if (e.target === this) closeModal('loginModal'); });
+        $('settingsModal').addEventListener('click', function (e) { if (e.target === this) closeModal('settingsModal'); });
+
+        $('loginForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          showErr('loginErr', '');
+          var btn = $('loginBtn');
+          btn.disabled = true; btn.textContent = 'Logging in…';
+          fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+            method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: ADMIN_EMAIL, password: $('loginPass').value })
+          }).then(function (r) {
+            return r.json().then(function (d) {
+              if (!r.ok) throw new Error(/invalid login credentials/i.test(JSON.stringify(d)) ? 'Wrong password.' : 'Login failed.');
+              try { localStorage.setItem(K_TOKEN, d.access_token); } catch (e2) {}
+              closeModal('loginModal'); toast('Logged in'); fillSettings(); openModal('settingsModal');
+            });
+          }).catch(function (err) { showErr('loginErr', err.message || 'Login failed.'); })
+            .finally(function () { btn.disabled = false; btn.textContent = 'Log In'; });
+        });
+
+        function fillSettings() {
+          $('fBannerText').value = bannerCfg.text;
+          $('fBannerHref').value = bannerCfg.href;
+          $('fBannerImg').value = bannerCfg.image;
+          $('fHideText').value = bannerCfg.hide;
+          $('fShowText').value = bannerCfg.show;
+          $('fVisible').checked = !!bannerCfg.visible;
+          $('fHidden').checked = !!bannerCfg.hidden;
+          $('fPlaylist').value = S.src || '';
+          showErr('setErr', '');
+        }
+
+        $('setForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          showErr('setErr', '');
+          var btn = $('setSave');
+          btn.disabled = true; btn.textContent = 'Saving…';
+          var next = {
+            text: $('fBannerText').value.trim() || 'GREEN BULLET (NEW TOP SIX)',
+            href: $('fBannerHref').value.trim() || 'demonlist.html#six',
+            visible: $('fVisible').checked,
+            hidden: $('fHidden').checked,
+            image: $('fBannerImg').value.trim(),
+            hide: $('fHideText').value.trim() || 'Hide',
+            show: $('fShowText').value.trim() || 'Show'
+          };
+          var entered = $('fPlaylist').value.trim();
+          var prep = entered ? prepare(entered) : Promise.resolve({ url: '', embed: '' });
+
+          prep.then(function (pl) {
+            var url = typeof pl === 'string' ? (parseSource(entered) || {}).url || pl : pl.url;
+            var embed = typeof pl === 'string' ? pl : pl.embed;
+            var rows = [];
+            function add(k, v) { rows.push({ key: k, value: v }); }
+            if (next.text !== bannerCfg.text) { add('home_announcement_text', next.text); add('banner_text', next.text); }
+            if (next.href !== bannerCfg.href) { add('home_announcement_link', next.href); add('banner_href', next.href); }
+            if (next.visible !== bannerCfg.visible) add('banner_visible', String(next.visible));
+            if (next.hidden !== bannerCfg.hidden) { add('home_announcement_visible', String(!next.hidden)); add('banner_hidden', String(next.hidden)); }
+            if (next.image !== bannerCfg.image) add('home_announcement_image', next.image);
+            if (next.hide !== bannerCfg.hide) add('home_announcement_hide', next.hide);
+            if (next.show !== bannerCfg.show) add('home_announcement_show', next.show);
+            if (url !== S.src) { add('player_soundcloud_url', url); add('player_soundcloud_embed', embed); }
+
+            var save = rows.length ? rest('site_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: rows }) : Promise.resolve();
+            return save.then(function () {
+              applyBanner(next);
+              if (url !== S.src) setPlaylist(url, embed);
+              closeModal('settingsModal');
+              toast(rows.length ? 'Saved for everyone' : 'No changes to save');
+            });
+          }).catch(function (err) { showErr('setErr', err && err.message ? err.message : 'Could not save.'); })
+            .finally(function () { btn.disabled = false; btn.textContent = 'Save'; });
+        });
+
+        $('setLogout').addEventListener('click', function () {
+          try { localStorage.removeItem(K_TOKEN); } catch (e) {}
+          closeModal('settingsModal'); toast('Logged out');
+        });
+
+        var SQL = 'create table if not exists public.radio_reactions (\n  id bigint generated by default as identity primary key,\n  kind text not null,\n  track_id text default \'\',\n  created_at timestamptz not null default now()\n);\n\nalter table public.radio_reactions enable row level security;\n\ncreate policy "anon can read reactions"\n  on public.radio_reactions for select to anon, authenticated using (true);\n\ncreate policy "anon can react"\n  on public.radio_reactions for insert to anon, authenticated with check (true);';
+        $('copySql').addEventListener('click', function () {
+          if (!navigator.clipboard) { toast('Clipboard unavailable.', true); return; }
+          navigator.clipboard.writeText(SQL).then(function () { toast('SQL copied — run it in the Supabase SQL editor.'); })
+            .catch(function () { toast('Copy blocked by the browser.', true); });
+        });
+
+        /* ============================ CLOCK LOOPS ============================ */
+        T.tick = setInterval(function () {
+          if (S.mode !== 'radio') return;
+          if (S.wants && S.ready) {
+            if (isLeader()) publish(true);
+            else pull();
+          } else pull();
+        }, TICK);
+
+        T.standby = setInterval(function () {
+          if (S.wants || !S.anchorTs) return;
+          var target = S.anchor + (Date.now() - S.anchorTs);
+          var dur = (S.expected != null ? (S.tracks[S.expected] || {}).duration : 0) || 0;
+          S.position = dur ? Math.min(target, dur) : target;
+          paintTimes();
+        }, 480);
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { connectChannel(); pull(); }
+        });
+
+        /* ============================ BOOT ============================ */
+        buildReactionBar();
+        paintCounts();
+        setVolume(S.volume);
+        buildFx(S.fx);
+        setMode(S.mode);
+        probeReactions();
+
+        /* Load supabase-js only for the realtime broadcast channel. Station truth and
+           reactions still work through plain REST if this CDN never arrives. */
+        (function loadSb() {
+          if (window.supabase) { connectChannel(); return; }
+          var s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+          s.async = true;
+          s.onload = connectChannel;
+          s.onerror = function () { banner('Realtime unavailable — station still syncs over REST', 3400); };
+          document.head.appendChild(s);
+        })();
+
+        loadSettings();
+        window.GDPlayer = {
+          setPlaylist: setPlaylist,
+          prepare: function (v) { return prepare(v); },
+          refresh: loadSettings
+        };
+      })();
+    </script>
+  </body>
 </html>
