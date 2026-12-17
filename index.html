@@ -993,7 +993,14 @@
           void id;
         }
 
+        /* One reaction every 2 seconds, shared by all four buttons and the F key. */
+        var RX_COOLDOWN = 2000;
+        var rxReadyAt = 0;
         function sendReaction(kind) {
+          if (Date.now() < rxReadyAt) return;
+          rxReadyAt = Date.now() + RX_COOLDOWN;
+          $('gdrRx').classList.add('cooling');
+          setTimeout(function () { $('gdrRx').classList.remove('cooling'); }, RX_COOLDOWN);
           var r = glyphFor(kind);
           var id = CID + '-' + Date.now() + '-' + randInt(9999);
           S.seen[id] = 1;
