@@ -12,7 +12,45 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Sofia&display=swap"
       rel="stylesheet"
     />
-  </head>
+  
+  <style id="persistentNavigationStyles">
+    /* Keep GD-FM in the outer document while the site's other pages load below it. */
+    #sitePageFrame {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      /* An iframe is a replaced element: height:auto uses its small intrinsic
+         height instead of stretching between top and bottom. Set its height
+         explicitly so the page fills the viewport above the radio dock. */
+      height: calc(100vh - var(--gdr-height, 0px));
+      height: calc(100dvh - var(--gdr-height, 0px));
+      border: 0;
+      z-index: 1100;
+      background: #06120a;
+    }
+    #sitePageFrame.is-active { display: block; }
+    body.has-subpage { overflow: hidden; }
+    body.has-subpage > .stage,
+    body.has-subpage > .admin-lock,
+    body.has-subpage > .g-modal,
+    body.has-subpage > #gToast {
+      display: none !important;
+    }
+  </style>
+
+  <!-- If the shell itself is ever requested inside the subpage frame,
+       immediately tell the real outer shell to go Home before this copy
+       can initialize another radio/player iframe. -->
+  <script id="persistentShellGuard">
+    (function () {
+      if (window.name !== 'geositePageFrame') return;
+      document.documentElement.style.visibility = 'hidden';
+      window.parent.postMessage('geosite:home', '*');
+    })();
+  </script>
+</head>
   <body>
     <main class="stage">
       <div class="link-wrapper" id="bannerWrap">
@@ -225,6 +263,9 @@
 
           <div class="gdr-ctrls" aria-label="Transport">
             <button type="button" class="gdr-play standby" id="gdrPlay" title="Tune in (Space)">TUNE IN</button>
+            <button type="button" class="gdr-btn" id="gdrPrev" title="Previous track (P)" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5 6h2v12h-2zM18.500 18l-8.8-6 8.8-6z" /></svg>
+            </button>
             <button type="button" class="gdr-btn" id="gdrNext" title="Next track (N)" aria-label="Next track">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 6h2v12h-2zM5.5 18l8.8-6-8.8-6z" /></svg>
             </button>
@@ -239,6 +280,7 @@
           <div class="gdr-prog">
             <div class="gdr-wrap">
               <canvas id="gdrWave" role="slider" aria-label="Broadcast spectrum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
+              <span id="gdrHoverTime" aria-hidden="true">0:00</span>
               <span class="gdr-drag">DRAG</span>
             </div>
             <div class="gdr-times">
@@ -348,7 +390,7 @@
           status: 'hidden',
           error: '',
           mode: (function () { try { return localStorage.getItem(K_MODE) === 'custom' ? 'custom' : 'radio'; } catch (e) { return 'radio'; } })(),
-          tracks: [], deck: [], cursor: 0, cycle: 1, seed: 1, rev: 1,
+          tracks: [], deck: [], back: [], cursor: 0, cycle: 1, seed: 1, rev: 1,
           expected: null, position: 0, duration: 0, rel: 0,
           volume: 80, lastVolume: 80, fx: 'off', tabAudio: false,
           ready: false, wants: false, w: null, frame: null, playing: false,
@@ -359,7 +401,8 @@
           history: [], reactions: [], baseline: {}, counts: {},
           listeners: 1, synced: false, banner: '', dbReady: false, dbChecked: false,
           stationTable: false,
-          ticket: 0, src: '', embed: '', openUrl: '', station: 'Geosite Radio',
+          ticket: 0, intentToken: 0, pullSeq: 0, pullInFlight: false, reactionTrackId: '',
+          src: '', embed: '', openUrl: '', station: 'Geosite Radio',
           drawer: false, tab: 'deck', floaters: 0, seen: {}
         };
 
@@ -445,17 +488,46 @@
           var q = new URLSearchParams();
           q.set('id', 'eq.1');
           q.set('or', '(leader_id.is.null,heartbeat_at.lt.' + cutoff + ',leader_id.eq.' + CID + ')');
-          return rest(STATION_TABLE + '?' + q.toString(), {
-            method: 'PATCH',
-            body: { leader_id: CID, leader_since: now, heartbeat_at: now }
-          }).then(function (rows) {
-            S.stationTable = true;
-            return Array.isArray(rows) && rows.length > 0;
-          }).catch(function (err) {
-            var m = String((err && err.message) || '').toLowerCase();
-            if (/could not find the table|does not exist|schema cache|permission denied|row-level security/.test(m)) {
-              S.stationTable = false;
+
+          function tryClaim() {
+            return rest(STATION_TABLE + '?' + q.toString(), {
+              method: 'PATCH',
+              body: { leader_id: CID, leader_since: now, heartbeat_at: now }
+            });
+          }
+
+          return tryClaim().then(function (rows) {
+            if (Array.isArray(rows) && rows.length) {
+              S.stationTable = true;
+              return true;
             }
+            return stationRead().then(function (row) {
+              if (row) { S.stationTable = true; return false; }
+
+              /* The table may exist but have no id=1 row yet. Create the singleton
+                 lease row once; concurrent visitors safely converge on the same row. */
+              var initial = {
+                id: 1, seed: S.seed || 1, cycle: 1, cursor: 0, track_index: 0,
+                position_ms: 0, playing: false, revision: 1,
+                leader_id: CID, leader_since: now, heartbeat_at: now
+              };
+              return rest(STATION_TABLE + '?on_conflict=id', {
+                method: 'POST',
+                prefer: 'resolution=ignore-duplicates,return=representation',
+                body: initial
+              }).then(function (created) {
+                S.stationTable = true;
+                if (Array.isArray(created) && created.length) return true;
+                return tryClaim().then(function (retryRows) {
+                  return Array.isArray(retryRows) && retryRows.length > 0;
+                });
+              }).catch(function () {
+                S.stationTable = false;
+                return null;
+              });
+            });
+          }).catch(function () {
+            S.stationTable = false;
             return null;
           });
         }
@@ -610,7 +682,7 @@
 
         /* ============================ AUDIO ENGINE ============================ */
         var AE = { ctx: null, an: null, zero: null, fxOut: null, fxIn: null, stages: [], preset: 'off',
-          gains: [], noise: null, sig: null, track: '', pos: 0, playing: false, raf: 0,
+          gains: [], oscs: [], noise: null, noiseSource: null, sig: null, track: '', pos: 0, playing: false, raf: 0,
           beat: 0, freq: null, smooth: null, peaks: null, tap: false, tapStream: null, tapSrc: null };
 
         function ensureCtx() {
@@ -641,7 +713,10 @@
           var ctx = AE.ctx; if (!ctx) return;
           AE.preset = preset;
           try { if (AE.fxIn) AE.fxIn.disconnect(); } catch (e) {}
-          AE.stages.forEach(function (n) { try { n.disconnect(); } catch (e) {} });
+          AE.stages.forEach(function (n) {
+            try { if (typeof n.stop === 'function') n.stop(); } catch (e) {}
+            try { n.disconnect(); } catch (e) {}
+          });
           AE.stages = [];
           var input = ctx.createGain(); input.gain.value = 1; AE.fxIn = input;
           var node = input;
@@ -730,11 +805,11 @@
         /* Track-locked analysis signal: driven by the widget's real playback clock,
            shaped by this track's tempo and section map, so the FFT follows the song. */
         function bindTrack(id, dur) {
-          if (id === AE.track && AE.sig) return;
-          AE.track = id || '';
           var h = 2166136261 >>> 0, s = String(id || 'x');
           for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
           var D = dur > 15000 ? dur : 215000;
+          if (id === AE.track && AE.sig && AE.sig.dur === D) return;
+          AE.track = id || '';
           var kinds = ['intro', 'build', 'drop', 'break', 'drop', 'outro'].slice(0, 4 + (h % 3));
           var en = { intro: 0.34, build: 0.58, drop: 1, break: 0.42, outro: 0.3 };
           var segs = [], cur = 0;
@@ -763,7 +838,7 @@
               o.type = f < 200 ? 'sine' : f < 900 ? 'triangle' : 'sawtooth';
               o.frequency.value = f;
               var g = ctx.createGain(); g.gain.value = 0;
-              o.connect(g); o.start(); AE.gains.push(g);
+              o.connect(g); o.start(); AE.oscs.push(o); AE.gains.push(g);
             });
             var len = Math.floor(ctx.sampleRate * 2), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
             var b0 = 0, b1 = 0, b2 = 0;
@@ -774,14 +849,20 @@
             }
             var ns = ctx.createBufferSource(); ns.buffer = buf; ns.loop = true;
             var ng = ctx.createGain(); ng.gain.value = 0;
-            ns.connect(ng); ns.start(); AE.noise = ng;
+            ns.connect(ng); ns.start(); AE.noiseSource = ns; AE.noise = ng;
             connectSynth(!AE.tap);
           } catch (e) {}
         }
         function stopSynth() {
+          AE.oscs.forEach(function (o) {
+            try { o.stop(); } catch (e) {}
+            try { o.disconnect(); } catch (e) {}
+          });
           AE.gains.forEach(function (g) { try { g.disconnect(); } catch (e) {} });
+          try { if (AE.noiseSource) AE.noiseSource.stop(); } catch (e) {}
+          try { if (AE.noiseSource) AE.noiseSource.disconnect(); } catch (e) {}
           try { if (AE.noise) AE.noise.disconnect(); } catch (e) {}
-          AE.gains = []; AE.noise = null;
+          AE.oscs = []; AE.gains = []; AE.noiseSource = null; AE.noise = null;
         }
         function renderLoop(ts) {
           if (!AE.sig || !AE.ctx || AE.tap) { AE.raf = 0; return; }
@@ -826,7 +907,8 @@
             AE.tap = false; AE.tapSrc = null; AE.tapStream = null;
             S.tabAudio = false; S.fx = 'off';
             try { localStorage.removeItem(K_FX); } catch (e) {}
-            if (S.track) { bindTrack(S.track, 0); startLoop(); }
+            buildFx('off');
+            if (AE.track) { bindTrack(AE.track, S.duration || 0); startLoop(); }
             renderPanel(); banner('Released the tap · back to the internal tuner engine', 2600);
             return;
           }
@@ -851,10 +933,10 @@
 
         /* ============================ REACTIONS ============================ */
         var RX = [
-          { kind: 'heart', glyph: '❤️', label: 'Love it', glow: 'rgba(255,84,112,0.7)' },
-          { kind: 'fire', glyph: '🔥', label: 'Fire', glow: 'rgba(255,138,61,0.7)' },
-          { kind: 'star', glyph: '⭐', label: 'Star', glow: 'rgba(255,207,77,0.65)' },
-          { kind: 'sparkle', glyph: '✨', label: 'Sparkle', glow: 'rgba(185,140,255,0.7)' }
+          { kind: 'heart', color: '#ff5470', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.6A4.9 4.9 0 0 1 12 6.1a4.9 4.9 0 0 1 8.5 3.3C20.5 15.7 12 21 12 21z"/></svg>', label: 'Love it', glow: 'rgba(255,84,112,0.7)' },
+          { kind: 'fire', color: '#ff8a3d', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2c.6 3.6-1.4 5.2-3 7-1.3 1.5-2 2.6-2 4 0 .4.1.8.2 1.1C6.900 13.400 6.200 12.2 6.200 10.8 4.800 12.4 4 14.200 4 15.8 4 19.500 7.600 22 12 22s8-2.700 8-7.2C20 9 16 4.500 13 2zm-1 17.5c-1.700 0-3-1.1-3-2.700 0-1.9 2-2.800 2.800-4.8 2 1.500 3.2 3 3.2 4.8 0 1.6-1.3 2.700-3 2.700z"/></svg>', label: 'Fire', glow: 'rgba(255,138,61,0.7)' },
+          { kind: 'star', color: '#ffcf4d', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>', label: 'Star', glow: 'rgba(255,207,77,0.65)' },
+          { kind: 'sparkle', color: '#b98cff', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l2.2 6.3L18.500 11.5l-6.3 2.200L10 20l-2.2-6.3L1.500 11.500l6.3-2.200zM19 2l.9 2.600L22.500 5.500l-2.600.9L19 9l-.9-2.600-2.6-.9 2.600-.9z"/></svg>', label: 'Sparkle', glow: 'rgba(185,140,255,0.7)' }
         ];
         function glyphFor(kind) { for (var i = 0; i < RX.length; i++) if (RX[i].kind === kind) return RX[i]; return RX[0]; }
 
@@ -867,7 +949,8 @@
             b.title = r.label + ' · floats up for every listener';
             b.setAttribute('aria-label', r.label);
             b.style.setProperty('--glow', r.glow);
-            b.innerHTML = '<span class="glow">' + r.glyph + '</span><span class="n" hidden></span>';
+            b.style.color = r.color;
+            b.innerHTML = '<span class="glow">' + r.icon + '</span><span class="n" hidden></span>';
             b.addEventListener('click', function () { sendReaction(r.kind); });
             box.appendChild(b);
           });
@@ -881,14 +964,25 @@
             badge.textContent = n > 99 ? '99+' : String(n);
           }
         }
-        /* Session-wide tallies — deliberately NOT reset when the song changes. */
+        /* Per-track tallies: a new song starts with a clean reaction counter. */
+        function syncReactionTrack(track) {
+          var id = track && track.id != null ? String(track.id) : '';
+          if (S.reactionTrackId === id) return;
+          S.reactionTrackId = id;
+          S.counts = {};
+          S.reactions = [];
+          var floats = $('gdrFloats');
+          if (floats) floats.textContent = '';
+          paintCounts();
+        }
         function tally(kind) { S.counts[kind] = (S.counts[kind] || 0) + 1; paintCounts(); }
 
         function floatEmoji(r, id) {
           var box = $('gdrFloats');
           var el = document.createElement('span');
           el.className = 'gdr-float';
-          el.textContent = r.glyph;
+          el.innerHTML = r.icon;
+          el.style.color = r.color;
           el.style.left = (8 + Math.random() * 84) + '%';
           el.style.fontSize = (Math.random() > 0.75 ? 34 : 25) + 'px';
           el.style.setProperty('--r', (-28 + Math.random() * 56) + 'deg');
@@ -913,6 +1007,8 @@
           }
         }
         function receiveReaction(ev) {
+          var currentTrack = S.expected != null && S.tracks[S.expected] ? String(S.tracks[S.expected].id) : '';
+          if (ev.trackId && currentTrack && String(ev.trackId) !== currentTrack) return;
           if (S.seen[ev.id]) return;
           S.seen[ev.id] = 1;
           if (ev.historical) { S.baseline[ev.kind] = (S.baseline[ev.kind] || 0) + 1; paintCounts(); return; }
@@ -1005,7 +1101,8 @@
         }
 
         function clearTimers() {
-          ['watch', 'cue', 'ext', 'standby', 'retry'].forEach(function (k) { if (T[k]) { clearTimeout(T[k]); T[k] = null; } });
+          /* T.standby is a persistent setInterval; only clear one-shot timers here. */
+          ['watch', 'cue', 'ext', 'retry'].forEach(function (k) { if (T[k]) { clearTimeout(T[k]); T[k] = null; } });
         }
         function armWatchdog() {
           if (T.watch) clearTimeout(T.watch);
@@ -1027,35 +1124,50 @@
         /* Retunes the widget to the track we want. NEVER advances the deck by itself —
            a stale metadata read must not be able to skip a song. */
         function tune(idx, autoPlay, seekMs) {
-          if (!S.w || !S.ready) return;
+          if (!S.w || !S.ready || idx < 0 || idx >= S.tracks.length) return;
           S.expected = idx;
           S.transitioning = true;
           S.transitionToken++;
+          var transition = S.transitionToken;
+          var widget = S.w;
+          var ticket = S.ticket;
+          function stillCurrent() {
+            return S.w === widget && S.ticket === ticket && S.transitionToken === transition;
+          }
+
           S.lastFinIdx = -1;
-          if (!seekMs) S.position = 0;
+          if (seekMs == null) S.position = 0;
           var t = S.tracks[idx];
-          if (t) { S.duration = t.duration || 0; bindTrack(t.id, t.duration || 0); }
+          if (t) { S.duration = Number(t.duration) || 0; bindTrack(t.id, S.duration); }
           setState(autoPlay ? 'tuning' : 'standby');
           renderMeta(true);
-          try { S.w.skip(idx); S.w.setVolume(S.volume); } catch (e) {}
+          try { widget.skip(idx); widget.setVolume(S.volume); } catch (e) {}
           clearTimeout(T.cue);
-          T.cue = setTimeout(function () { S.transitioning = false; }, 2600);
+          T.cue = setTimeout(function () {
+            if (stillCurrent()) S.transitioning = false;
+          }, 2600);
 
           if (autoPlay) {
             clearTimeout(T.retry);
-            T.retry = setTimeout(function () { if (S.wants && S.w) { try { S.w.play(); } catch (e) {} } }, 200);
+            T.retry = setTimeout(function () {
+              if (stillCurrent() && S.wants) { try { widget.play(); } catch (e) {} }
+            }, 200);
+
             if (seekMs != null) {
               clearTimeout(T.cue);
               T.cue = setTimeout(function () {
-                if (!S.w) return;
-                try { S.w.seekTo(Math.round(Math.max(0, seekMs))); } catch (e) {}
-                if (S.wants) { try { S.w.play(); } catch (e) {} }
+                if (!stillCurrent()) return;
+                try { widget.seekTo(Math.round(Math.max(0, seekMs))); } catch (e) {}
+                S.transitioning = false;
+                if (S.wants) { try { widget.play(); } catch (e) {} }
                 armWatchdog();
               }, 430);
             } else armWatchdog();
           } else {
             clearTimeout(T.retry);
-            T.retry = setTimeout(function () { try { S.w.pause(); } catch (e) {} }, 420);
+            T.retry = setTimeout(function () {
+              if (stillCurrent()) { try { widget.pause(); } catch (e) {} }
+            }, 420);
           }
         }
 
@@ -1067,6 +1179,7 @@
           var n = S.tracks.length;
           if (n === 1) { try { S.w.seekTo(0); if (S.wants) S.w.play(); } catch (e) {} return; }
 
+          if (S.mode === 'custom') pushBack();
           var next = S.cursor + 1;
           if (next >= S.deck.length || S.deck.length !== n) {
             S.cycle++;
@@ -1103,14 +1216,18 @@
         }
 
         function pull() {
-          if (S.mode !== 'radio') return Promise.resolve();
+          if (S.mode !== 'radio' || S.pullInFlight) return Promise.resolve();
+          var seq = ++S.pullSeq;
+          S.pullInFlight = true;
           return stationRead().then(function (row) {
-            if (!row) return;
+            if (seq !== S.pullSeq || S.mode !== 'radio' || !row) return;
             S.pendingRemote = fromRow(row);
             S.lastRemote = Date.now();
             var live = row.playing && stationFresh(row);
             if (!live) { if (S.wants && S.holdsLease === false) S.synced = false; return; }
             adopt(S.pendingRemote);
+          }).finally(function () {
+            if (seq === S.pullSeq) S.pullInFlight = false;
           });
         }
 
@@ -1162,8 +1279,13 @@
           if (T.ext) { clearTimeout(T.ext); T.ext = null; }
 
           if (S.wants) {
+            S.intentToken++;
+            S.transitionToken++;
+            S.transitioning = false;
             S.wants = false; S.leaderSince = 0;
             if (T.watch) { clearTimeout(T.watch); T.watch = null; }
+            if (T.retry) { clearTimeout(T.retry); T.retry = null; }
+            if (T.cue) { clearTimeout(T.cue); T.cue = null; }
             try { S.w.pause(); } catch (e) {}
             stopLoop(); setState('standby');
             S.holdsLease = false;
@@ -1172,6 +1294,7 @@
             return;
           }
 
+          var intent = ++S.intentToken;
           S.wants = true; S.fails = 0;
           if (!S.leaderSince) S.leaderSince = Date.now();
           playFx('tune');
@@ -1192,6 +1315,10 @@
                null  → could not check (no radio_station table yet). Fall back to the
                        peer heuristic so the radio still syncs before the SQL is run. */
           stationClaim().then(function (ok) {
+            if (intent !== S.intentToken || !S.wants || S.mode !== 'radio') {
+              if (ok === true) stationRelease();
+              return;
+            }
             if (ok === null) {
               /* No lease table: behave like the original peer heuristic. */
               var heardLive = S.pendingRemote && S.lastRemote && Date.now() - S.lastRemote < FOLLOW;
@@ -1245,14 +1372,41 @@
           advance('user');
         }
 
+        /* Custom mode keeps a trail of where you have been, so Previous returns to
+           the song you really heard, even after a jump or a new cycle. */
+        function pushBack() {
+          if (S.expected == null) return;
+          S.back.push({ deck: S.deck.slice(), cursor: S.cursor, idx: S.expected });
+          if (S.back.length > 100) S.back.shift();
+        }
+
+        function skipPrev() {
+          if (!S.ready || !S.w) return;
+          if (S.mode === 'radio') { banner('Locked · Radio is synced for everyone — switch to Custom to go back', 3200); return; }
+          if (S.expected == null) return;
+          if (T.watch) { clearTimeout(T.watch); T.watch = null; }
+          S.fails = 0;
+          var last = S.back.pop();
+          if (last) { S.deck = last.deck; S.cursor = last.cursor; }
+          S.wants = true;
+          if (!S.leaderSince) S.leaderSince = Date.now();
+          S.rev++;
+          /* Nothing earlier to go to: restart the current song. */
+          tune(last ? last.idx : S.expected, true, last ? undefined : 0);
+          renderDeck(); renderPanel();
+          publish(true);
+        }
+
         function reshuffle(jump) {
           if (!S.ready || !S.tracks.length) return;
           if (S.mode === 'radio') { banner('Locked · the shared order is the same for everyone', 3000); return; }
           var n = S.tracks.length;
           var shouldJump = jump || !S.wants;
+          if (shouldJump) pushBack();
           S.seed = randInt(2147483646) || 1;
           S.deck = shouldJump ? freshOrder(n, S.expected) : seededOrder(n, S.seed, S.expected);
-          S.cursor = 0; S.rev++;
+          S.cursor = shouldJump ? 0 : Math.max(0, S.deck.indexOf(S.expected));
+          S.rev++;
           playFx('shuffle');
           var btn = $('gdrShuf');
           btn.classList.add('spin');
@@ -1266,6 +1420,7 @@
         function jumpCursor(pos) {
           if (!S.ready || !S.w || pos < 0 || pos >= S.deck.length) return;
           if (S.mode === 'radio') { banner('Locked · switch to Custom to jump tracks', 3000); return; }
+          pushBack();
           S.cursor = pos; S.wants = true;
           if (!S.leaderSince) S.leaderSince = Date.now();
           S.fails = 0; S.rev++;
@@ -1282,9 +1437,15 @@
         }
 
         function setMode(mode) {
-          if (S.mode === mode) return;
-          S.mode = mode;
-          try { localStorage.setItem(K_MODE, mode); } catch (e) {}
+          if (mode !== 'radio' && mode !== 'custom') return;
+          var changed = S.mode !== mode;
+          if (changed) {
+            S.mode = mode;
+            S.back = [];
+            S.intentToken++;
+            S.pullSeq++; S.pullInFlight = false;
+            try { localStorage.setItem(K_MODE, mode); } catch (e) {}
+          }
           document.querySelectorAll('.gdr-mode button').forEach(function (b) {
             var on = b.dataset.mode === mode;
             b.classList.toggle('on', on);
@@ -1293,13 +1454,22 @@
           $('gdrModeBadge').textContent = mode === 'radio' ? 'Radio' : 'Custom';
           $('gdRadioDock').classList.toggle('can-seek', mode === 'custom');
           paintLocks(); renderDeck(); renderPanel(); paintPeers();
+          if (!changed) return;
 
           if (mode === 'custom') {
-            S.leaderSince = 0; S.lastRemote = 0; S.anchor = 0; S.anchorTs = 0; S.synced = false; S.holdsLease = null;
+            if (S.holdsLease === true) stationRelease();
+            S.leaderSince = 0; S.lastRemote = 0; S.anchor = 0; S.anchorTs = 0;
+            S.synced = false; S.holdsLease = null;
             banner('Custom player · scrub the waveform freely', 3200);
           } else {
             banner('Radio mode · tune in to join the shared broadcast', 3200);
-            if (S.wants) pull();
+            if (S.wants) {
+              /* Custom playback cannot silently become the station leader. Pause and
+                 require the normal Tune In flow to claim/follow the shared station. */
+              S.wants = false; S.leaderSince = 0; S.holdsLease = null;
+              try { S.w.pause(); } catch (e) {}
+              stopLoop(); setState('standby'); paintPeers();
+            } else pull();
           }
         }
 
@@ -1325,7 +1495,9 @@
         }
         function paintLocks() {
           var locked = S.mode === 'radio';
-          var nx = $('gdrNext'), sh = $('gdrShuf');
+          var nx = $('gdrNext'), sh = $('gdrShuf'), pv = $('gdrPrev');
+          pv.classList.toggle('locked', locked);
+          pv.title = locked ? 'Locked — Custom mode only' : 'Previous track (P)';
           nx.classList.toggle('locked', locked);
           sh.classList.toggle('locked', locked);
           nx.title = locked ? 'Locked — Custom mode only' : 'Next track (N)';
@@ -1336,8 +1508,9 @@
         }
         function renderMeta(swap) {
           var t = S.expected != null ? S.tracks[S.expected] : null;
+          syncReactionTrack(t);
           var titleEl = $('gdrTitle'), sub = $('gdrSub'), img = $('gdrImg');
-          if (!t) { titleEl.textContent = S.status === 'loading' ? 'Connecting to GD-FM…' : 'Ready to stream'; sub.textContent = 'Randomising shared order…'; return; }
+          if (!t) { titleEl.textContent = S.status === 'loading' ? 'Connecting to GD-FM…' : 'Ready to stream'; sub.textContent = 'Randomising shared order…'; S.duration = 0; return; }
           var title = t.title || ('Mystery Track · Slot #' + (t.index + 1));
           if (titleEl.textContent !== title) {
             titleEl.textContent = title;
@@ -1352,8 +1525,8 @@
             img.onerror = function () { img.classList.remove('on'); };
             img.src = t.artwork;
           } else if (!t.artwork) { img.classList.remove('on'); img.removeAttribute('src'); img.dataset.src = ''; }
-          if (t.duration) S.duration = t.duration;
-          bindTrack(t.id, t.duration || 0);
+          S.duration = Number(t.duration) || 0;
+          bindTrack(t.id, S.duration);
         }
         function paintTimes() {
           $('gdrCur').textContent = fmt(S.position);
@@ -1442,7 +1615,7 @@
             '<div class="gdr-cell"><b>' + S.listeners + '</b><span>Listening</span></div>' +
             '<div class="gdr-cell"><b>' + S.history.length + '</b><span>Aired</span></div></div>' +
 
-            '<div class="gdr-keys"><kbd>Space</kbd> Tune <kbd>C</kbd> Mode <kbd>N</kbd> Next <kbd>R</kbd> Reshuffle <kbd>F</kbd> ❤️ <kbd>Q</kbd> Console</div>';
+            '<div class="gdr-keys"><kbd>Space</kbd> Tune <kbd>C</kbd> Mode <kbd>P</kbd> Prev <kbd>N</kbd> Next <kbd>R</kbd> Reshuffle <kbd>F</kbd> Love <kbd>Q</kbd> Console</div>';
 
           $('gdrTap').addEventListener('click', toggleTap);
           $('gdrPanel').querySelectorAll('.gdr-preset').forEach(function (b) {
@@ -1474,72 +1647,149 @@
           });
         }
 
-        /* ============================ SPECTRUM ============================ */
+        /* ============================ WAVEFORM / SEEK BAR ============================ */
         (function spectrum() {
-          var c = $('gdrWave'), ctx2 = c.getContext('2d');
+          var c = $('gdrWave');
+          if (!c || !c.getContext) return;
+          var ctx2 = c.getContext('2d');
           if (!ctx2) return;
-          var dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, idle = false;
-          function resize() {
+
+          var N = 48;
+          var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+          var W = 0, H = 0;
+          var profile = new Float32Array(N);
+          var profileKey = '';
+
+          function ensureSize() {
             var r = c.getBoundingClientRect();
-            W = Math.max(60, Math.floor(r.width)); H = Math.max(18, Math.floor(r.height));
-            c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
+            if (!r.width || !r.height) return false;
+            W = r.width;
+            H = r.height;
+            var bw = Math.max(1, Math.round(W * dpr));
+            var bh = Math.max(1, Math.round(H * dpr));
+            if (c.width !== bw) c.width = bw;
+            if (c.height !== bh) c.height = bh;
             ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return true;
           }
+
+          function updateProfile() {
+            var key = String(AE.track || (S.expected != null && S.tracks[S.expected] ? S.tracks[S.expected].id : 'idle'));
+            if (key === profileKey) return;
+            profileKey = key;
+            var seed = 2166136261 >>> 0;
+            for (var j = 0; j < key.length; j++) {
+              seed ^= key.charCodeAt(j);
+              seed = Math.imul(seed, 16777619) >>> 0;
+            }
+            var smooth = 0.42;
+            for (var i = 0; i < N; i++) {
+              seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+              var noise = seed / 4294967295;
+              var contour = 0.5 + 0.5 * Math.sin((i / (N - 1)) * Math.PI * 2.1 + 0.65);
+              var target = 0.25 + noise * 0.43 + contour * 0.12;
+              smooth = smooth * 0.34 + target * 0.66;
+              profile[i] = clamp(smooth, 0.20, 0.82);
+            }
+          }
+
+          function resize() { ensureSize(); }
           resize();
-          window.addEventListener('resize', resize);
-          if (window.ResizeObserver) new ResizeObserver(resize).observe(c);
+          window.addEventListener('resize', resize, { passive: true });
+          document.addEventListener('visibilitychange', resize);
+          if (window.ResizeObserver) {
+            var ro = new ResizeObserver(resize);
+            ro.observe(c);
+            if (c.parentElement) ro.observe(c.parentElement);
+            var dock = $('gdRadioDock');
+            if (dock) ro.observe(dock);
+          }
+          if (window.MutationObserver) {
+            var dockNode = $('gdRadioDock');
+            if (dockNode) {
+              var mo = new MutationObserver(resize);
+              mo.observe(dockNode, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+            }
+          }
 
           function draw() {
-            if (AE.an && AE.freq.length !== AE.an.frequencyBinCount) AE.freq = new Uint8Array(AE.an.frequencyBinCount);
-            var N = 48, spec = AE.smooth, peaks = AE.peaks;
-            if (!spec || spec.length !== N) { spec = AE.smooth = new Float32Array(N); peaks = AE.peaks = new Float32Array(N); }
+            if (!ensureSize()) {
+              requestAnimationFrame(draw);
+              return;
+            }
+            updateProfile();
 
-            var liveish = S.status === 'live' || S.status === 'tuning' || AE.tap;
-            if (!liveish && !idle) { idle = true; for (var q = 0; q < N; q++) spec[q] = Math.min(spec[q], 0.1); }
-            else if (liveish) idle = false;
-
-            if (AE.an && AE.freq.length) {
-              AE.an.getByteFrequencyData(AE.freq);
-              var usable = Math.floor(AE.freq.length * 0.72), per = usable / N;
-              for (var b = 0; b < N; b++) {
-                var a = Math.floor(b * per), z = Math.max(a + 1, Math.floor((b + 1) * per)), sum = 0, pk = 0;
-                for (var k = a; k < z; k++) { var v = AE.freq[k] / 255; sum += v; if (v > pk) pk = v; }
-                var val = Math.min(1, (sum / (z - a)) * 0.72 + pk * 0.42);
-                val = Math.min(1, val * (1 + 0.5 * (b / N)));
-                var prev = spec[b];
-                spec[b] = val > prev ? val : prev + (val - prev) * 0.28;
-                peaks[b] = Math.max(peaks[b] - 0.014, spec[b]);
+            var spec = AE.smooth;
+            if (AE.an && AE.freq && AE.freq.length) {
+              try {
+                if (AE.freq.length !== AE.an.frequencyBinCount) AE.freq = new Uint8Array(AE.an.frequencyBinCount);
+                AE.an.getByteFrequencyData(AE.freq);
+                if (!spec || spec.length !== N) spec = AE.smooth = new Float32Array(N);
+                var usable = Math.floor(AE.freq.length * 0.72);
+                var per = usable / N;
+                for (var b = 0; b < N; b++) {
+                  var a = Math.floor(b * per);
+                  var z = Math.max(a + 1, Math.floor((b + 1) * per));
+                  var sum = 0, peak = 0;
+                  for (var k = a; k < z; k++) {
+                    var v = AE.freq[k] / 255;
+                    sum += v;
+                    if (v > peak) peak = v;
+                  }
+                  var val = Math.min(1, (sum / Math.max(1, z - a)) * 0.72 + peak * 0.42);
+                  val = Math.min(1, val * (1 + 0.5 * (b / N)));
+                  var prev = spec[b] || 0;
+                  spec[b] = val > prev ? val : prev + (val - prev) * 0.28;
+                  if (AE.peaks) AE.peaks[b] = Math.max((AE.peaks[b] || 0) - 0.014, spec[b]);
+                }
+              } catch (e) {
+                /* Keep the deterministic waveform visible if audio analysis is unavailable. */
               }
             }
 
             ctx2.clearRect(0, 0, W, H);
-            var gap = 2, bw = (W - gap * (N - 1)) / N;
-            var dragging = drag.active;
+            var dragging = typeof drag !== 'undefined' && drag && drag.active;
             var shown = dragging ? drag.ratio : (S.duration ? S.position / S.duration : 0);
+            shown = clamp(Number(shown) || 0, 0, 1);
             var played = Math.round(shown * N);
+            var gap = Math.max(1.2, Math.min(2.2, W / (N * 9)));
+            var bw = Math.max(1, (W - gap * (N - 1)) / N);
+            var liveish = S.status === 'live' || S.status === 'tuning' || AE.tap;
 
+            /* Draw a clearly visible track profile even before audio starts or while paused. */
             for (var i = 0; i < N; i++) {
-              var vv = Math.max(0.04, Math.min(1, spec[i] || 0));
-              var h = Math.max(2, vv * H), x = i * (bw + gap), y = H - h;
+              var dynamic = spec && Number.isFinite(spec[i]) ? Math.max(0, spec[i]) : 0;
+              var amp = clamp(Math.max(profile[i] * 0.88, profile[i] * 0.62 + (liveish ? dynamic * 0.48 : dynamic * 0.12)), 0.20, 0.98);
+              var barH = Math.max(5, amp * (H - 3));
+              var x = i * (bw + gap);
+              var y = (H - barH) / 2;
               var isPlayed = i < played;
-              var g = ctx2.createLinearGradient(0, H, 0, y);
-              if (isPlayed) { g.addColorStop(0, S.status === 'live' ? 'rgba(255,106,43,0.95)' : 'rgba(224,86,32,0.9)'); g.addColorStop(1, S.status === 'live' ? 'rgba(255,196,120,0.98)' : 'rgba(255,163,91,0.9)'); }
-              else { g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(255,255,255,0.34)'); }
-              ctx2.fillStyle = g;
+              var grad = ctx2.createLinearGradient(0, y, 0, y + barH);
+              if (isPlayed) {
+                grad.addColorStop(0, 'rgba(255, 195, 133, 0.98)');
+                grad.addColorStop(1, 'rgba(255, 91, 34, 0.98)');
+              } else {
+                grad.addColorStop(0, 'rgba(232, 238, 247, 0.88)');
+                grad.addColorStop(1, 'rgba(143, 155, 174, 0.62)');
+              }
+              ctx2.fillStyle = grad;
               ctx2.beginPath();
-              var rr = Math.min(bw / 2, 2.4);
-              if (ctx2.roundRect) ctx2.roundRect(x, y, bw, h, rr); else ctx2.rect(x, y, bw, h);
+              var radius = Math.min(bw / 2, 2.4);
+              if (typeof ctx2.roundRect === 'function') ctx2.roundRect(x, y, bw, barH, radius);
+              else ctx2.rect(x, y, bw, barH);
               ctx2.fill();
-              if (peaks[i] > 0.06) { ctx2.fillStyle = isPlayed ? 'rgba(255,220,180,0.85)' : 'rgba(255,255,255,0.3)'; ctx2.fillRect(x, Math.max(0, H - peaks[i] * H - 1.5), bw, 1.5); }
             }
-            if (S.mode === 'custom' && S.duration > 0) {
-              var px = shown * W;
-              ctx2.fillStyle = 'rgba(255,255,255,0.92)';
-              ctx2.fillRect(Math.max(0, Math.min(W - 2, px - 1)), 0, 2, H);
+
+            /* A bright, precise playhead makes the time position easy to spot. */
+            if (S.duration > 0) {
+              var px = Math.max(1, Math.min(W - 1, shown * W));
+              ctx2.fillStyle = S.mode === 'custom' ? 'rgba(255,255,255,0.98)' : 'rgba(255,177,126,0.9)';
+              ctx2.fillRect(px - 1, 1, 2, H - 2);
             }
-            if (AE.beat > 0.55 && S.status === 'live') { ctx2.fillStyle = 'rgba(255,150,80,' + (0.05 + 0.09 * AE.beat) + ')'; ctx2.fillRect(0, 0, W, H); }
+
             requestAnimationFrame(draw);
           }
+
           requestAnimationFrame(draw);
         })();
 
@@ -1547,39 +1797,78 @@
         var drag = { active: false, ratio: 0 };
         (function scrub() {
           var c = $('gdrWave');
-          function ratio(e) { var r = c.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); }
+          var tip = $('gdrHoverTime');
+          function ratio(e) {
+            var r = c.getBoundingClientRect();
+            if (!r.width) return 0;
+            return clamp((e.clientX - r.left) / r.width, 0, 1);
+          }
+          function showTime(e, value) {
+            if (!tip || !S.duration) return;
+            var r = c.getBoundingClientRect();
+            if (!r.width) return;
+            var x = typeof value === 'number' ? value : ratio(e);
+            tip.textContent = fmt(S.duration * x);
+            /* Keep the pill inside the waveform at both ends. */
+            var edge = Math.min(28, r.width / 2);
+            tip.style.left = clamp(x * r.width, edge, Math.max(edge, r.width - edge)) + 'px';
+            tip.classList.add('show');
+          }
+          function hideTime() { if (tip) tip.classList.remove('show'); }
+
           c.addEventListener('pointerdown', function (e) {
-            if (S.mode !== 'custom' || !S.duration) { if (S.mode === 'radio') banner('Radio mode is locked to the station — switch to Custom to scrub', 3000); return; }
-            drag.active = true; drag.ratio = ratio(e);
+            if (S.mode !== 'custom' || !S.duration) {
+              if (S.mode === 'radio') banner('Radio mode is locked to the station — switch to Custom to scrub', 3000);
+              return;
+            }
+            drag.active = true;
+            drag.ratio = ratio(e);
+            showTime(e, drag.ratio);
             try { c.setPointerCapture(e.pointerId); } catch (err) {}
             e.preventDefault();
           });
-          c.addEventListener('pointermove', function (e) { if (drag.active) drag.ratio = ratio(e); });
+          c.addEventListener('pointermove', function (e) {
+            var r = ratio(e);
+            if (drag.active) drag.ratio = r;
+            showTime(e, r);
+          });
+          c.addEventListener('pointerleave', function () { if (!drag.active) hideTime(); });
           function end(e) {
             if (!drag.active) return;
+            var r = ratio(e);
             drag.active = false;
-            seekRatio(ratio(e));
+            seekRatio(r);
+            showTime(e, r);
           }
           c.addEventListener('pointerup', end);
-          c.addEventListener('pointercancel', function () { drag.active = false; });
+          c.addEventListener('pointercancel', function () { drag.active = false; hideTime(); });
           c.addEventListener('keydown', function (e) {
             if (S.mode !== 'custom' || !S.duration) return;
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
               e.preventDefault();
               seekRatio(clamp((S.position + (e.key === 'ArrowRight' ? 5000 : -5000)) / S.duration, 0, 1));
+              if (tip) {
+                var r = c.getBoundingClientRect();
+                var x = S.duration ? S.position / S.duration : 0;
+                tip.textContent = fmt(S.position);
+                tip.style.left = clamp(x * r.width, Math.min(28, r.width / 2), Math.max(Math.min(28, r.width / 2), r.width - Math.min(28, r.width / 2))) + 'px';
+                tip.classList.add('show');
+              }
             }
           });
+          c.addEventListener('blur', hideTime);
         })();
 
         /* ============================ WIDGET ============================ */
         function loadSounds(w, left) {
           if (S.w !== w) return;
+          var loadTicket = S.ticket;
           try {
             w.getSounds(function (list) {
               if (S.w !== w) return;
               if (Array.isArray(list) && list.length) {
                 S.tracks = list.map(normalize);
-                var heard = S.pendingRemote && Date.now() - S.lastRemote < FOLLOW;
+                var heard = S.pendingRemote && S.pendingRemote.playing && S.pendingRemote.leaderId && Date.now() - S.lastRemote < FOLLOW;
                 S.seed = heard ? (Number(S.pendingRemote.seed) || 1) : (randInt(2147483646) || 1);
                 buildDeck(S.seed);
                 S.cursor = 0; S.cycle = 1; S.rev = 1;
@@ -1610,11 +1899,12 @@
 
                 try { S.w.skip(opening); S.w.setVolume(S.volume); } catch (e) {}
                 setTimeout(function () {
-                  if (S.w !== w) return;
+                  if (S.w !== w || S.ticket !== loadTicket) return;
                   if (!S.wants) { try { S.w.pause(); } catch (e) {} }
                   else {
-                    var target = S.anchor + (Date.now() - S.anchorTs);
-                    tune(opening, true, Math.round(target));
+                    var current = S.expected == null ? opening : S.expected;
+                    var target = S.anchorTs ? S.anchor + (Date.now() - S.anchorTs) : S.position;
+                    tune(current, true, Math.round(Math.max(0, target)));
                   }
                 }, 600);
                 return;
@@ -1715,7 +2005,7 @@
                 if (S.w !== w || S.transitioning) return;
                 try {
                   w.isPaused(function (p) {
-                    if (p && !S.transitioning) { S.wants = false; S.leaderSince = 0; stopLoop(); setState('standby'); stationRelease(); S.holdsLease = false; }
+                    if (p && !S.transitioning) { S.intentToken++; S.wants = false; S.leaderSince = 0; stopLoop(); setState('standby'); stationRelease(); S.holdsLease = false; }
                   });
                 } catch (e) {}
               }, 500);
@@ -1739,10 +2029,8 @@
             S.position = pos;
             if (pos > 350 && T.watch) { clearTimeout(T.watch); T.watch = null; S.fails = 0; }
             if (S.wants) { if (AE.raf === 0) startLoop(); AE.pos = pos; }
-            if (pos > 150 && !S.wants) {
-              S.wants = true; S.leaderSince = Date.now();
-              setState('live'); startLoop();
-            }
+            /* Playback intent is controlled by Tune In / Pause, not inferred from
+               a late progress event after the user has paused. */
             S.rel = S.duration ? Math.min(1, pos / S.duration) : clamp(rel, 0, 1);
             paintTimes();
             paintState();
@@ -1762,6 +2050,7 @@
           var play = $('gdrPlay');
           var busy = S.status === 'loading' || S.status === 'error';
           play.disabled = busy;
+          $('gdrPrev').disabled = busy;
           $('gdrNext').disabled = busy;
           $('gdrShuf').disabled = busy;
           $('gdrConsole').disabled = busy;
@@ -1773,12 +2062,14 @@
           var emb = String(embed || '').trim();
           if (raw === S.src && S.frame) return;
           var tk = ++S.ticket;
+          S.intentToken++;
+          S.pullSeq++; S.pullInFlight = false;
           S.src = raw;
           clearTimers();
           if (T.banner) { clearTimeout(T.banner); T.banner = null; S.banner = ''; }
           if (S.frame) { try { S.frame.remove(); } catch (e) {} }
           S.frame = null; S.w = null; S.ready = false; S.wants = false;
-          S.tracks = []; S.deck = []; S.cursor = 0; S.expected = null;
+          S.tracks = []; S.deck = []; S.back = []; S.cursor = 0; S.expected = null;
           S.transitioning = false; S.fails = 0; S.duration = 0; S.position = 0;
           S.leaderSince = 0; S.lastRemote = 0; S.anchor = 0; S.anchorTs = 0;
           S.holdsLease = null; S.synced = false; S.history = [];
@@ -1871,6 +2162,7 @@
         /* ============================ UI WIRING ============================ */
         $('gdrPlay').addEventListener('click', tuneIn);
         $('gdrNext').addEventListener('click', skipNext);
+        $('gdrPrev').addEventListener('click', skipPrev);
         $('gdrShuf').addEventListener('click', function () { reshuffle(false); });
         $('gdrDrawerShuffle').addEventListener('click', function () { reshuffle(false); });
         $('gdrMute').addEventListener('click', function () { setVolume(S.volume === 0 ? (S.lastVolume || 80) : 0); });
@@ -1909,6 +2201,7 @@
           if ($('gdRadioDock').hidden) return;
           if (e.code === 'Space' && tag !== 'button' && tag !== 'a') { e.preventDefault(); tuneIn(); }
           else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); skipNext(); }
+          else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); skipPrev(); }
           else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); reshuffle(false); }
           else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setVolume(S.volume === 0 ? (S.lastVolume || 80) : 0); }
           else if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); toggleDrawer(); }
@@ -2062,5 +2355,212 @@
         };
       })();
     </script>
-  </body>
+  
+  <script id="persistentNavigationController">
+    /*
+      Persistent-site navigation:
+      - GD-FM stays in this top-level document.
+      - Other site pages are displayed in one reusable iframe.
+      - Returning Home always exits that iframe; index.html is never loaded
+        inside the page iframe.
+    */
+    (function () {
+      'use strict';
+
+      /* Safety net: if this index is ever opened inside the page iframe,
+         route its internal links to the real top-level shell instead of
+         creating another radio shell/iframe inside the first one. */
+      if (window.name === 'geositePageFrame') {
+        document.addEventListener('click', function (event) {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+              event.ctrlKey || event.shiftKey || event.altKey) return;
+          var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+          if (!link || link.hasAttribute('download') ||
+              (link.target && link.target.toLowerCase() !== '_self')) return;
+          var url;
+          try { url = new URL(link.href, window.location.href); } catch (ignore) { return; }
+          if (url.origin !== window.location.origin) return;
+          var path = url.pathname;
+          var shellPath = new URL('index.html', window.top.location.href).pathname;
+          var homePath = new URL('./', window.top.location.href).pathname;
+          var demonPath = new URL('demonlist.html', window.top.location.href).pathname;
+          var levelsPath = new URL('levels.html', window.top.location.href).pathname;
+          if (path !== shellPath && path !== homePath && path !== demonPath && path !== levelsPath) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (typeof window.top.__geositeNavigate === 'function') {
+            window.top.__geositeNavigate(url.href);
+          } else {
+            window.top.location.href = url.href;
+          }
+        }, true);
+        return;
+      }
+
+      var PARAM = 'sitePage';
+      var PAGES = ['demonlist.html', 'levels.html'];
+      var HOME_TITLE = document.title;
+      var frame = document.createElement('iframe');
+      var activePage = null;
+
+      frame.id = 'sitePageFrame';
+      frame.name = 'geositePageFrame';
+      frame.title = 'Geosite page';
+      frame.setAttribute('aria-label', 'Geosite page');
+      frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      frame.src = 'about:blank';
+      document.body.appendChild(frame);
+
+      function shellUrl() {
+        return new URL('index.html', window.location.href);
+      }
+
+      function currentPage() {
+        var page = new URLSearchParams(window.location.search).get(PARAM);
+        return PAGES.indexOf(page) !== -1 ? page : null;
+      }
+
+      function pageUrl(page, hash) {
+        var url = new URL(page, shellUrl());
+        url.hash = hash || '';
+        return url.href;
+      }
+
+      function resolveRoute(url) {
+        var shell = shellUrl();
+        if (url.protocol !== window.location.protocol || url.host !== window.location.host) return null;
+
+        var homeFile = shell.pathname;
+        var homeDirectory = new URL('./', shell).pathname;
+        if (url.pathname === homeFile || url.pathname === homeDirectory) {
+          return { page: null };
+        }
+
+        for (var i = 0; i < PAGES.length; i++) {
+          if (url.pathname === new URL(PAGES[i], shell).pathname) {
+            return { page: PAGES[i] };
+          }
+        }
+        return null;
+      }
+
+      function renderRoute() {
+        var page = currentPage();
+        if (!page) {
+          activePage = null;
+          frame.classList.remove('is-active');
+          document.body.classList.remove('has-subpage');
+          document.title = HOME_TITLE;
+          /* Remove the subpage frame altogether on Home. This prevents a stale
+             child document (especially an accidental index.html) from being
+             left mounted behind the real homepage. */
+          if (frame.getAttribute('src') !== 'about:blank') {
+            frame.src = 'about:blank';
+          }
+          if (frame.isConnected) frame.remove();
+          return;
+        }
+
+        /* Reuse exactly one page frame, and mount it only while a subpage is
+           active. The SoundCloud engine remains in the outer document. */
+        if (!frame.isConnected) document.body.appendChild(frame);
+        document.body.classList.add('has-subpage');
+        frame.classList.add('is-active');
+
+        if (activePage === page && frame.contentWindow && frame.contentDocument &&
+            frame.contentDocument.readyState === 'complete') {
+          var wantedHash = window.location.hash || '';
+          try {
+            if (frame.contentWindow.location.hash !== wantedHash) {
+              frame.contentWindow.location.hash = wantedHash;
+            }
+          } catch (ignore) {}
+          return;
+        }
+
+        activePage = page;
+        frame.src = pageUrl(page, window.location.hash);
+      }
+
+      function navigate(url) {
+        var route = resolveRoute(url);
+        if (!route) return false;
+
+        var next = shellUrl();
+        /* Explicitly remove stale page state on Home. */
+        next.searchParams.delete(PARAM);
+        if (route.page) {
+          next.searchParams.set(PARAM, route.page);
+        }
+        next.hash = url.hash || '';
+
+        if (next.href !== window.location.href) {
+          window.history.pushState({ geositePage: route.page || 'home' }, '', next.href);
+        }
+        renderRoute();
+        return true;
+      }
+
+      /* Expose only this narrow navigation bridge to same-origin child pages. */
+      window.__geositeNavigate = function (href) {
+        var url;
+        try { url = new URL(href, window.location.href); } catch (ignore) { return false; }
+        return navigate(url);
+      };
+
+      /* Explicit Home bridge used by the subpages. It always resolves to the
+         outer shell URL, never to a relative index.html inside the frame. */
+      window.__geositeGoHome = function () {
+        return navigate(shellUrl());
+      };
+
+      /* Works even when the browser blocks direct parent/child access
+         (for example when the files are opened from your computer). */
+      window.addEventListener('message', function (event) {
+        if (event.source === frame.contentWindow && event.data === 'geosite:home') {
+          navigate(shellUrl());
+        }
+      });
+
+      function handleInternalLink(event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        var node = event.target;
+        var link = node && node.closest ? node.closest('a[href]') : null;
+        if (!link || link.hasAttribute('download')) return;
+        if (link.target && link.target.toLowerCase() !== '_self') return;
+
+        var targetUrl;
+        try { targetUrl = new URL(link.href, window.location.href); }
+        catch (ignore) { return; }
+
+        if (!resolveRoute(targetUrl)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        navigate(targetUrl);
+      }
+
+      document.addEventListener('click', handleInternalLink, true);
+
+      frame.addEventListener('load', function () {
+        var page = currentPage();
+        if (!page || page !== activePage) return;
+        try {
+          var childDocument = frame.contentDocument;
+          if (!childDocument) return;
+          childDocument.addEventListener('click', handleInternalLink, true);
+          document.title = childDocument.title || HOME_TITLE;
+        } catch (ignore) {
+          /* Cross-origin child pages cannot be routed by the shell. */
+        }
+      });
+
+      window.addEventListener('popstate', renderRoute);
+      if (currentPage()) renderRoute();
+    })();
+  </script>
+
+</body>
 </html>

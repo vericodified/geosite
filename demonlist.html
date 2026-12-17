@@ -35,7 +35,7 @@
     </table>
     <!-- Mobile-only layout: cards instead of the table -->
     <section id="mobileList" class="mobile-list" aria-label="Top demon levels"></section>
-    <a class="home" href="index.html"><i style="font-size: 50px;" class="material-icons">home</i></a>
+    <a class="home" href="index.html" onclick="if (window.name === 'geositePageFrame') { window.parent.postMessage('geosite:home', '*'); return false; }"><i style="font-size: 50px;" class="material-icons">home</i></a>
 </main>
 
 <br>
